@@ -1,0 +1,74 @@
+import * as userService from './users.service.js';
+import { sendSuccess, sendCreated } from '../../common/utils/response.js';
+
+/**
+ * Create a new user
+ */
+export const createUser = async (req, res, next) => {
+  try {
+    const userData = req.body;
+    const user = await userService.createUser(userData);
+    return sendCreated(res, 'User created successfully', user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get user by ID
+ */
+export const getUserById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const user = await userService.getUserById(id);
+    return sendSuccess(res, 'User retrieved successfully', user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get all users
+ */
+export const getUsers = async (req, res, next) => {
+  try {
+    const query = req.query;
+    const result = await userService.getUsers(query);
+    return sendSuccess(
+      res,
+      'Users retrieved successfully',
+      result.users,
+      { pagination: result.pagination }
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Update user by ID
+ */
+export const updateUser = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const updateData = req.body;
+    const user = await userService.updateUser(id, updateData);
+    return sendSuccess(res, 'User updated successfully', user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Delete user by ID
+ */
+export const deleteUser = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const result = await userService.deleteUser(id);
+    return sendSuccess(res, result.message);
+  } catch (error) {
+    next(error);
+  }
+};
+
