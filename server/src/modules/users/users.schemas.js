@@ -1,0 +1,69 @@
+import { z } from 'zod';
+
+/**
+ * User creation schema
+ */
+export const createUserSchema = z.object({
+  body: z.object({
+    email: z.string().email('Invalid email format'),
+    username: z
+      .string()
+      .min(3, 'Username must be at least 3 characters')
+      .max(30, 'Username must not exceed 30 characters')
+      .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+      .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+      .regex(/[0-9]/, 'Password must contain at least one number')
+      .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
+    firstName: z.string().min(1, 'First name is required').max(50, 'First name too long').optional(),
+    lastName: z.string().max(50, 'Last name too long').optional(),
+  }),
+});
+
+/**
+ * User update schema
+ */
+export const updateUserSchema = z.object({
+  body: z.object({
+    firstName: z.string().min(1).max(50).optional(),
+    lastName: z.string().max(50).optional(),
+    isActive: z.boolean().optional(),
+  }),
+  params: z.object({
+    id: z.string().min(1, 'User ID is required'),
+  }),
+});
+
+/**
+ * Get user by ID schema
+ */
+export const getUserByIdSchema = z.object({
+  params: z.object({
+    id: z.string().min(1, 'User ID is required'),
+  }),
+});
+
+/**
+ * Get all users query schema
+ */
+export const getUsersSchema = z.object({
+  query: z.object({
+    page: z.string().regex(/^\d+$/).transform(Number).optional().default('1'),
+    limit: z.string().regex(/^\d+$/).transform(Number).optional().default('10'),
+    search: z.string().optional(),
+    isActive: z.string().transform((val) => val === 'true').optional(),
+  }),
+});
+
+/**
+ * Delete user schema
+ */
+export const deleteUserSchema = z.object({
+  params: z.object({
+    id: z.string().min(1, 'User ID is required'),
+  }),
+});
+
