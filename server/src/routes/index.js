@@ -1,5 +1,7 @@
 import express from 'express';
 import userRoutes from '../modules/users/users.routes.js';
+import authRoutes from '../modules/auth/auth.routes.js';
+import skillsRoutes from '../modules/skills/skills.routes.js';
 
 const router = express.Router();
 
@@ -13,6 +15,8 @@ router.get('/health', (req, res) => {
 });
 
 // API routes
+router.use('/auth', authRoutes);
+router.use('/skills', skillsRoutes);
 router.use('/users', userRoutes);
 
 export default router;

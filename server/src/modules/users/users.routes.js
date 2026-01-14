@@ -2,7 +2,7 @@ import express from 'express';
 import * as userController from './users.controller.js';
 import * as userSchemas from './users.schemas.js';
 import { validate } from '../../common/middleware/validate.middleware.js';
-// import { authenticate } from '../../common/middleware/auth.middleware.js';
+import { authenticate, authorize } from '../../common/middleware/auth.middleware.js';
 import { apiLimiter } from '../../common/middleware/rateLimit.middleware.js';
 
 const router = express.Router();
@@ -22,11 +22,11 @@ router.post(
 /**
  * @route   GET /api/users
  * @desc    Get all users with pagination
- * @access  Public (authentication temporarily disabled)
+ * @access  Private
  */
 router.get(
   '/',
-  // authenticate, 
+  authenticate,
   validate(userSchemas.getUsersSchema),
   userController.getUsers
 );
@@ -34,11 +34,11 @@ router.get(
 /**
  * @route   GET /api/users/:id
  * @desc    Get user by ID
- * @access  Public (authentication temporarily disabled)
+ * @access  Private
  */
 router.get(
   '/:id',
-  // authenticate, 
+  authenticate,
   validate(userSchemas.getUserByIdSchema),
   userController.getUserById
 );
@@ -46,11 +46,12 @@ router.get(
 /**
  * @route   PUT /api/users/:id
  * @desc    Update user by ID
- * @access  Public (authentication temporarily disabled)
+ * @access  Private
  */
 router.put(
   '/:id',
-  // authenticate, 
+  authenticate,
+  authorize('id', 'You can only update your own profile'),
   validate(userSchemas.updateUserSchema),
   userController.updateUser
 );
@@ -58,13 +59,39 @@ router.put(
 /**
  * @route   DELETE /api/users/:id
  * @desc    Delete user by ID
- * @access  Public (authentication temporarily disabled)
+ * @access  Private
  */
 router.delete(
   '/:id',
-  // authenticate, 
+  authenticate,
+  authorize('id', 'You can only delete your own account'),
   validate(userSchemas.deleteUserSchema),
   userController.deleteUser
+);
+
+/**
+ * @route   GET /api/users/:userId/skills
+ * @desc    Get user's strengths and learning needs
+ * @access  Private
+ */
+router.get(
+  '/:userId/skills',
+  authenticate,
+  validate(userSchemas.getUserSkillsSchema),
+  userController.getUserSkills
+);
+
+/**
+ * @route   POST /api/users/:userId/skills
+ * @desc    Save user's top 3 strengths and top 3 learning needs
+ * @access  Private
+ */
+router.post(
+  '/:userId/skills',
+  authenticate,
+  authorize('userId', 'You can only save skills for your own profile'),
+  validate(userSchemas.saveUserSkillsSchema),
+  userController.saveUserSkills
 );
 
 export default router;
