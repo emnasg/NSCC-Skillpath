@@ -72,3 +72,30 @@ export const deleteUser = async (req, res, next) => {
   }
 };
 
+/**
+ * Get user skills
+ */
+export const getUserSkills = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const result = await userService.getUserSkills(userId);
+    return sendSuccess(res, 'User skills retrieved successfully', result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Save user skills
+ */
+export const saveUserSkills = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const skillsData = req.body;
+    const result = await userService.saveUserSkills(userId, skillsData);
+    return sendSuccess(res, 'User skills saved successfully', result);
+  } catch (error) {
+    next(error);
+  }
+};
+

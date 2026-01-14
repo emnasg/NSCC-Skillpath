@@ -10,18 +10,103 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Enums
+enum UserSkillType {
+  STRENGTH
+  LEARNING_NEED
+}
+
+enum HandshakeStatus {
+  PENDING
+  ACCEPTED
+  AWAITING_LEARNER_CONFIRMATION
+  COMPLETED
+  DECLINED
+  CANCELLED
+}
+
+// Models
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  username  String   @unique
-  password  String
-  firstName String?
-  lastName  String?
-  isActive  Boolean  @default(true)
-  deletedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  username           String        @unique
+  password           String
+  firstName          String?
+  lastName           String?
+  isActive           Boolean       @default(true)
+  handshakesCompleted Int          @default(0)
+  deletedAt          DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  // Relationships
+  userSkills         UserSkill[]
+  sentHandshakes     Handshake[]   @relation("HandshakeSender")
+  receivedHandshakes Handshake[]   @relation("HandshakeReceiver")
 
   @@map("users")
+}
+
+model Skill {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+  deletedAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relationships
+  userSkills  UserSkill[]
+  handshakes Handshake[]
+
+  @@map("skills")
+}
+
+model UserSkill {
+  id        String        @id @default(cuid())
+  userId    String
+  skillId   String
+  type      UserSkillType
+  deletedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  // Relationships
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill     Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  // Constraints
+  @@unique([userId, skillId, type])
+  @@index([userId])
+  @@index([skillId])
+  @@map("user_skills")
+}
+
+model Handshake {
+  id                      String           @id @default(cuid())
+  senderId                String
+  receiverId              String
+  skillId                 String
+  message                 String           @db.Text
+  status                  HandshakeStatus  @default(PENDING)
+  acceptedAt              DateTime?
+  completedAt             DateTime?
+  sessionCoordinatedAt    DateTime?
+  deletedAt               DateTime?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  // Relationships
+  sender                  User             @relation("HandshakeSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver                User             @relation("HandshakeReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  skill                   Skill            @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([skillId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("handshakes")
 }
 

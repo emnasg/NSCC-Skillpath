@@ -67,3 +67,38 @@ export const deleteUserSchema = z.object({
   }),
 });
 
+/**
+ * Get user skills schema
+ */
+export const getUserSkillsSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+});
+
+/**
+ * Save user skills schema
+ */
+export const saveUserSkillsSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+  body: z.object({
+    strengths: z
+      .array(z.string().min(1, 'Skill ID is required'))
+      .max(3, 'Maximum 3 strengths allowed')
+      .optional()
+      .default([]),
+    learningNeeds: z
+      .array(z.string().min(1, 'Skill ID is required'))
+      .max(3, 'Maximum 3 learning needs allowed')
+      .optional()
+      .default([]),
+  }).refine(
+    (data) => data.strengths.length > 0 || data.learningNeeds.length > 0,
+    {
+      message: 'At least one strength or learning need must be provided',
+    }
+  ),
+});
+
