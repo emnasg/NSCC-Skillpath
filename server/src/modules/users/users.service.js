@@ -393,3 +393,177 @@ export const saveUserSkills = async (userId, skillsData) => {
   return result;
 };
 
+/**
+ * Get recommendations for a user
+ * Returns users who can teach skills the current user needs, with skill swap detection
+ */
+export const getRecommendations = async (userId) => {
+  // Check if user exists
+  const user = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      deletedAt: null,
+    },
+  });
+
+  if (!user) {
+    throw new NotFoundError('User not found');
+  }
+
+  // Get current user's learning needs (skillIds)
+  const userLearningNeeds = await prisma.userSkill.findMany({
+    where: {
+      userId,
+      type: 'LEARNING_NEED',
+      deletedAt: null,
+    },
+    select: {
+      skillId: true,
+    },
+  });
+
+  // If user has no learning needs, return empty array
+  if (userLearningNeeds.length === 0) {
+    return [];
+  }
+
+  const learningNeedSkillIds = userLearningNeeds.map((us) => us.skillId);
+
+  // Get current user's strengths for skill swap detection
+  const userStrengths = await prisma.userSkill.findMany({
+    where: {
+      userId,
+      type: 'STRENGTH',
+      deletedAt: null,
+    },
+    select: {
+      skillId: true,
+    },
+  });
+
+  const strengthSkillIds = userStrengths.map((us) => us.skillId);
+
+  // Find users who have STRENGTH in any of the current user's learning needs
+  // Exclude the current user
+  const recommendedUserSkills = await prisma.userSkill.findMany({
+    where: {
+      skillId: { in: learningNeedSkillIds },
+      type: 'STRENGTH',
+      userId: { not: userId },
+      deletedAt: null,
+      user: {
+        deletedAt: null,
+        isActive: true,
+      },
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          username: true,
+          createdAt: true,
+        },
+      },
+      skill: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  // Group by user to handle multiple matching skills
+  // Map: userId -> { user, skills }
+  const userMap = new Map();
+
+  for (const userSkill of recommendedUserSkills) {
+    const recUserId = userSkill.user.id;
+    if (!userMap.has(recUserId)) {
+      userMap.set(recUserId, {
+        user: userSkill.user,
+        skills: [],
+      });
+    }
+    userMap.get(recUserId).skills.push({
+      id: userSkill.skill.id,
+      name: userSkill.skill.name,
+    });
+  }
+
+  // For each recommended user, check for skill swap
+  const recommendations = [];
+
+  for (const [recUserId, userData] of userMap.entries()) {
+    // Pick the first matching skill (or could prioritize based on some logic)
+    const skillOffered = userData.skills[0];
+
+    // Check if this is a skill swap
+    // Find if the recommended user has LEARNING_NEED in any of current user's strengths
+    const skillSwapMatch = await prisma.userSkill.findFirst({
+      where: {
+        userId: recUserId,
+        skillId: { in: strengthSkillIds },
+        type: 'LEARNING_NEED',
+        deletedAt: null,
+      },
+      include: {
+        skill: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    const isSkillSwap = !!skillSwapMatch;
+
+    const recommendation = {
+      userId: recUserId,
+      name: userData.user.firstName && userData.user.lastName
+        ? `${userData.user.firstName} ${userData.user.lastName}`
+        : userData.user.username,
+      skillOffered: {
+        id: skillOffered.id,
+        name: skillOffered.name,
+      },
+      isSkillSwap,
+      createdAt: userData.user.createdAt,
+    };
+
+    // Add skill swap details if it's a skill swap
+    if (isSkillSwap) {
+      recommendation.skillSwapDetails = {
+        skillIcanTeach: {
+          id: skillSwapMatch.skill.id,
+          name: skillSwapMatch.skill.name,
+        },
+      };
+    }
+
+    recommendations.push(recommendation);
+  }
+
+  // Sort: skill swaps first, then by most recent (createdAt desc)
+  recommendations.sort((a, b) => {
+    // First, sort by skill swap (true comes first)
+    if (a.isSkillSwap !== b.isSkillSwap) {
+      return b.isSkillSwap ? 1 : -1;
+    }
+    // Then by most recent (newer createdAt first)
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+
+  // Remove createdAt from final response (not in API spec)
+  const finalRecommendations = recommendations.map(({ createdAt, ...rec }) => rec);
+
+  logger.info({ userId, recommendationsCount: finalRecommendations.length }, 'Recommendations retrieved successfully');
+  return finalRecommendations;
+};
+

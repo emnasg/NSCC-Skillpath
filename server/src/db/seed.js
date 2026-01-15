@@ -184,83 +184,115 @@ async function main() {
   // ============================================
   // User Skills Seeding
   // ============================================
-  logger.info('Seeding sample user skills...');
+  logger.info('Seeding user skills for all users...');
 
-  // Get skills for assignment
+  // Create a map of all skills by name for easy lookup
   const skillMap = {};
-  const skillNames = [
-    'JavaScript',
-    'React',
-    'Python',
-    'SQL',
-    'Node.js',
-    'Git',
-    'UI Design',
-    'Communication',
-  ];
-
-  for (const skillName of skillNames) {
-    const skill = createdSkills.find((s) => s.name === skillName);
-    if (skill) {
-      skillMap[skillName] = skill;
-    }
+  for (const skill of createdSkills) {
+    skillMap[skill.name] = skill;
   }
 
-  // Assign skills to first user (Alice) as an example
-  if (createdUsers.length > 0) {
-    const alice = createdUsers[0];
+  // Define user skills configuration
+  // Format: { strengths: [skillNames], learningNeeds: [skillNames] }
+  const userSkillsConfig = [
+    // Alice - Frontend expert, wants backend skills
+    {
+      userIndex: 0, // alice.johnson@nscc.ca
+      strengths: ['JavaScript', 'React', 'Git'],
+      learningNeeds: ['SQL', 'Python', 'Node.js'],
+    },
+    // Bob - Backend expert, wants frontend skills (SKILL SWAP with Alice!)
+    {
+      userIndex: 1, // bob.smith@nscc.ca
+      strengths: ['Python', 'SQL', 'Node.js'],
+      learningNeeds: ['React', 'JavaScript', 'UI Design'],
+    },
+    // Charlie - Designer, wants frontend skills
+    {
+      userIndex: 2, // charlie.brown@nscc.ca
+      strengths: ['UI Design', 'Figma', 'Communication'],
+      learningNeeds: ['JavaScript', 'React', 'Git'],
+    },
+    // Diana - Full-stack developer, wants database skills
+    {
+      userIndex: 3, // diana.prince@nscc.ca
+      strengths: ['TypeScript', 'Node.js', 'Express.js'],
+      learningNeeds: ['Python', 'SQL', 'MongoDB'],
+    },
+    // Emma - Database expert, wants frontend skills
+    {
+      userIndex: 4, // emma.watson@nscc.ca
+      strengths: ['SQL', 'MySQL', 'PostgreSQL'],
+      learningNeeds: ['React', 'Vue.js', 'Angular'],
+    },
+    // Frank - Frontend expert, wants backend skills (SKILL SWAP with Bob, Diana, Emma!)
+    {
+      userIndex: 5, // frank.miller@nscc.ca
+      strengths: ['React', 'Vue.js', 'Angular'],
+      learningNeeds: ['SQL', 'Python', 'Node.js'],
+    },
+    // Grace - DevOps expert, wants frontend skills
+    {
+      userIndex: 6, // grace.hopper@nscc.ca
+      strengths: ['Git', 'Docker', 'CI/CD'],
+      learningNeeds: ['JavaScript', 'TypeScript', 'React'],
+    },
+    // Henry - Data scientist, wants web development skills
+    {
+      userIndex: 7, // henry.ford@nscc.ca
+      strengths: ['Python', 'Data Analysis', 'Machine Learning'],
+      learningNeeds: ['React', 'Node.js', 'Express.js'],
+    },
+  ];
 
-    // Clear existing skills for Alice (if any)
+  // Assign skills to all users
+  let totalStrengths = 0;
+  let totalLearningNeeds = 0;
+
+  for (const config of userSkillsConfig) {
+    if (config.userIndex >= createdUsers.length) {
+      logger.warn({ userIndex: config.userIndex }, 'User index out of range, skipping');
+      continue;
+    }
+
+    const user = createdUsers[config.userIndex];
+    const username = user.username || user.email;
+
+    // Clear existing skills for this user
     await prisma.userSkill.deleteMany({
-      where: { userId: alice.id },
+      where: { userId: user.id },
     });
 
     // Prepare skills data
     const strengthsData = [];
     const learningNeedsData = [];
 
-    if (skillMap['JavaScript']) {
-      strengthsData.push({
-        userId: alice.id,
-        skillId: skillMap['JavaScript'].id,
-        type: 'STRENGTH',
-      });
-    }
-    if (skillMap['React']) {
-      strengthsData.push({
-        userId: alice.id,
-        skillId: skillMap['React'].id,
-        type: 'STRENGTH',
-      });
-    }
-    if (skillMap['Git']) {
-      strengthsData.push({
-        userId: alice.id,
-        skillId: skillMap['Git'].id,
-        type: 'STRENGTH',
-      });
+    // Add strengths
+    for (const skillName of config.strengths) {
+      const skill = skillMap[skillName];
+      if (skill) {
+        strengthsData.push({
+          userId: user.id,
+          skillId: skill.id,
+          type: 'STRENGTH',
+        });
+      } else {
+        logger.warn({ skillName, username }, 'Skill not found for strength assignment');
+      }
     }
 
-    if (skillMap['SQL']) {
-      learningNeedsData.push({
-        userId: alice.id,
-        skillId: skillMap['SQL'].id,
-        type: 'LEARNING_NEED',
-      });
-    }
-    if (skillMap['Python']) {
-      learningNeedsData.push({
-        userId: alice.id,
-        skillId: skillMap['Python'].id,
-        type: 'LEARNING_NEED',
-      });
-    }
-    if (skillMap['Node.js']) {
-      learningNeedsData.push({
-        userId: alice.id,
-        skillId: skillMap['Node.js'].id,
-        type: 'LEARNING_NEED',
-      });
+    // Add learning needs
+    for (const skillName of config.learningNeeds) {
+      const skill = skillMap[skillName];
+      if (skill) {
+        learningNeedsData.push({
+          userId: user.id,
+          skillId: skill.id,
+          type: 'LEARNING_NEED',
+        });
+      } else {
+        logger.warn({ skillName, username }, 'Skill not found for learning need assignment');
+      }
     }
 
     // Add strengths and learning needs
@@ -269,23 +301,34 @@ async function main() {
         data: strengthsData,
         skipDuplicates: true,
       });
+      totalStrengths += strengthsData.length;
     }
     if (learningNeedsData.length > 0) {
       await prisma.userSkill.createMany({
         data: learningNeedsData,
         skipDuplicates: true,
       });
+      totalLearningNeeds += learningNeedsData.length;
     }
 
     logger.info(
       {
-        userId: alice.id,
+        username,
         strengths: strengthsData.length,
         learningNeeds: learningNeedsData.length,
       },
-      'Sample user skills assigned to Alice'
+      `Skills assigned to ${username}`
     );
   }
+
+  logger.info(
+    {
+      totalUsers: userSkillsConfig.length,
+      totalStrengths,
+      totalLearningNeeds,
+    },
+    'All user skills assigned successfully'
+  );
 
   // ============================================
   // Summary
@@ -294,6 +337,8 @@ async function main() {
   logger.info({
     skills: createdSkills.length,
     users: createdUsers.length,
+    totalStrengths,
+    totalLearningNeeds,
   }, 'Seed summary');
 
   // Log test credentials
@@ -301,6 +346,24 @@ async function main() {
   logger.info('Email: alice.johnson@nscc.ca, Username: alicej, Password: Password123!');
   logger.info('Email: bob.smith@nscc.ca, Username: bobsmith, Password: Password123!');
   logger.info('(All users use the same password: Password123!)');
+
+  // Log expected skill swaps for testing recommendations
+  logger.info('');
+  logger.info('Expected Skill Swaps (for testing recommendations):');
+  logger.info('1. Alice ↔ Bob: Mutual match - Alice needs Python/SQL/Node.js (Bob teaches), Bob needs React/JavaScript (Alice teaches)');
+  logger.info('2. Bob ↔ Frank: Mutual match - Bob needs React (Frank teaches), Frank needs SQL/Python/Node.js (Bob teaches)');
+  logger.info('3. Emma ↔ Frank: Mutual match - Emma needs React (Frank teaches), Frank needs SQL (Emma teaches)');
+  logger.info('');
+  logger.info('One-way matches (no skill swap):');
+  logger.info('- Charlie needs JavaScript/React/Git (Alice can teach, but Charlie cannot teach Alice)');
+  logger.info('- Grace needs JavaScript/React (Alice can teach, but Grace cannot teach Alice)');
+  logger.info('- Henry needs React/Node.js (Alice and Diana can teach, but Henry cannot teach them)');
+  logger.info('- Frank needs SQL/Python/Node.js (Diana can teach Node.js, but Frank cannot teach Diana)');
+  logger.info('');
+  logger.info('To test recommendations:');
+  logger.info('GET /api/users/{userId}/recommendations');
+  logger.info('Example: GET /api/users/{aliceId}/recommendations');
+  logger.info('Should return Bob first (skill swap), then other users');
 }
 
 main()

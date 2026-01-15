@@ -94,5 +94,18 @@ router.post(
   userController.saveUserSkills
 );
 
+/**
+ * @route   GET /api/users/:userId/recommendations
+ * @desc    Get list of users who can teach skills the current user needs
+ * @access  Private
+ */
+router.get(
+  '/:userId/recommendations',
+  authenticate,
+  authorize('userId', 'You can only get recommendations for your own profile'),
+  validate(userSchemas.getRecommendationsSchema),
+  userController.getRecommendations
+);
+
 export default router;
 

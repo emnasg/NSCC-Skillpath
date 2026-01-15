@@ -102,3 +102,12 @@ export const saveUserSkillsSchema = z.object({
   ),
 });
 
+/**
+ * Get recommendations schema
+ */
+export const getRecommendationsSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+});
+
