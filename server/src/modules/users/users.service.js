@@ -7,7 +7,7 @@ import { logger } from '../../config/logger.js';
  * Create a new user
  */
 export const createUser = async (userData) => {
-  const { email, username, password, firstName, lastName } = userData;
+  const { email, username, password, firstName, lastName, bio } = userData;
 
   // Check if user already exists
   const existingUser = await prisma.user.findFirst({
@@ -37,6 +37,7 @@ export const createUser = async (userData) => {
       password: hashedPassword,
       firstName: firstName || null,
       lastName: lastName || null,
+      bio,
     },
     select: {
       id: true,
@@ -44,7 +45,9 @@ export const createUser = async (userData) => {
       username: true,
       firstName: true,
       lastName: true,
+      bio: true,
       isActive: true,
+      isOnboarded: true,
       createdAt: true,
       updatedAt: true,
     },
@@ -69,7 +72,9 @@ export const getUserById = async (userId) => {
       username: true,
       firstName: true,
       lastName: true,
+      bio: true,
       isActive: true,
+      isOnboarded: true,
       createdAt: true,
       updatedAt: true,
     },
@@ -122,7 +127,9 @@ export const getUsers = async (query) => {
         username: true,
         firstName: true,
         lastName: true,
+        bio: true,
         isActive: true,
+        isOnboarded: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -160,24 +167,63 @@ export const updateUser = async (userId, updateData) => {
     throw new NotFoundError('User not found');
   }
 
+  const { isOnboarded, ...dataToUpdate } = updateData;
+
+  // Check username uniqueness if username is being updated
+  if (dataToUpdate.username && dataToUpdate.username !== existingUser.username) {
+    const usernameExists = await prisma.user.findFirst({
+      where: {
+        username: dataToUpdate.username,
+        id: { not: userId },
+        deletedAt: null,
+      },
+    });
+
+    if (usernameExists) {
+      throw new ConflictError('Username already taken');
+    }
+  }
+
   // Update user
   const user = await prisma.user.update({
     where: { id: userId },
-    data: updateData,
+    data: dataToUpdate,
     select: {
       id: true,
       email: true,
       username: true,
       firstName: true,
       lastName: true,
+      bio: true,
       isActive: true,
+      isOnboarded: true,
       createdAt: true,
       updatedAt: true,
     },
   });
 
-  logger.info({ userId: user.id }, 'User updated successfully');
-  return user;
+  // Recalculate onboarding status after update
+  await recalculateOnboardingStatus(userId);
+
+  // Fetch updated user with recalculated isOnboarded
+  const updatedUser = await prisma.user.findFirst({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      username: true,
+      firstName: true,
+      lastName: true,
+      bio: true,
+      isActive: true,
+      isOnboarded: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  logger.info({ userId: updatedUser.id }, 'User updated successfully');
+  return updatedUser;
 };
 
 /**
@@ -389,6 +435,9 @@ export const saveUserSkills = async (userId, skillsData) => {
     };
   });
 
+  // Recalculate onboarding status after saving skills
+  await recalculateOnboardingStatus(userId);
+
   logger.info({ userId, strengthsCount: strengths.length, learningNeedsCount: learningNeeds.length }, 'User skills saved successfully');
   return result;
 };
@@ -565,5 +614,50 @@ export const getRecommendations = async (userId) => {
 
   logger.info({ userId, recommendationsCount: finalRecommendations.length }, 'Recommendations retrieved successfully');
   return finalRecommendations;
+};
+
+/**
+ * Recalculate and update onboarding status for a user
+ * User is considered onboarded if:
+ * - username exists
+ * - bio exists and is not empty
+ * - user has at least one skill (STRENGTH or LEARNING_NEED)
+ */
+export const recalculateOnboardingStatus = async (userId) => {
+  // Fetch user with username, bio, and skills count
+  const user = await prisma.user.findFirst({
+    where: { id: userId, deletedAt: null },
+    select: {
+      username: true,
+      bio: true,
+      _count: {
+        select: {
+          userSkills: {
+            where: { deletedAt: null },
+          },
+        },
+      },
+    },
+  });
+
+  if (!user) {
+    throw new NotFoundError('User not found');
+  }
+
+  // Check all conditions
+  const hasUsername = !!user.username;
+  const hasBio = !!user.bio && user.bio.trim().length > 0;
+  const hasSkills = user._count.userSkills > 0;
+
+  const isOnboarded = hasUsername && hasBio && hasSkills;
+
+  // Update the isOnboarded field
+  await prisma.user.update({
+    where: { id: userId },
+    data: { isOnboarded },
+  });
+
+  logger.info({ userId, isOnboarded }, 'Onboarding status recalculated');
+  return isOnboarded;
 };
 
