@@ -99,3 +99,16 @@ export const saveUserSkills = async (req, res, next) => {
   }
 };
 
+/**
+ * Get recommendations for a user
+ */
+export const getRecommendations = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const recommendations = await userService.getRecommendations(userId);
+    return sendSuccess(res, 'Recommendations retrieved successfully', recommendations);
+  } catch (error) {
+    next(error);
+  }
+};
+
