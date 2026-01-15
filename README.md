@@ -17,7 +17,7 @@ NSCC SkillPath is a student-to-student learning platform where you help someone 
 ```
 nscc-skillpath/
   ├── server/          # Backend API (Node.js + Express + Prisma)
-  ├── client/          # Frontend (React + Vite) - Coming soon
+  ├── client/          # Frontend (React + Vite)
   ├── docs/            # Documentation
   ├── docker/          # Docker configuration
   └── docker-compose.yml
@@ -75,6 +75,33 @@ corepack enable
 
 The API will be available at `http://localhost:3000`
 
+### Frontend Setup
+
+1. **Navigate to client directory:**
+   ```bash
+   cd client
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   pnpm install
+   ```
+
+3. **Set up environment variables:**
+   ```bash
+   # Create .env file
+   echo "VITE_API_BASE_URL=http://localhost:3000/api" > .env
+   ```
+
+4. **Start development server:**
+   ```bash
+   pnpm dev
+   ```
+
+The frontend will be available at `http://localhost:3001`
+
+For more details, see [Frontend README](client/README.md)
+
 ### API Endpoints
 
 - **Health Check**: `GET /api/health`
@@ -87,10 +114,12 @@ The API will be available at `http://localhost:3000`
 
 ## Documentation
 
-- **[Development Guide](docs/DEVELOPMENT_GUIDE.md)** - Coding standards, architecture patterns, and best practices
+- **[Backend Development Guide](docs/DEVELOPMENT_GUIDE.md)** - Backend coding standards, architecture patterns, and best practices
+- **[Frontend Development Guide](docs/FRONTEND_DEVELOPMENT_GUIDE.md)** - Frontend coding standards, architecture patterns, and best practices
 - **[Development Commands](docs/DEV_COMMANDS.md)** - Quick reference for common commands
 - **[Git Workflow](docs/GIT_WORKFLOW.md)** - Branch naming, commit messages, and PR process
 - **[Backend README](server/README.md)** - Backend-specific documentation
+- **[Frontend README](client/README.md)** - Frontend-specific documentation
 
 ## Tech Stack
 
@@ -103,12 +132,14 @@ The API will be available at `http://localhost:3000`
 - Logging: Pino
 - Authentication: JWT (Access + Refresh tokens)
 
-### Frontend (Coming Soon)
-- React + Vite
-- React Router
-- React Query (TanStack Query)
-- React Hook Form + Zod
+### Frontend
+- React 18 + Vite
+- React Router v6
+- React Query (TanStack Query) + Axios
+- React Hook Form + Zod Resolver
 - Tailwind CSS + Shadcn UI
+- Dark/Light Theme Support
+- Sonner (Toast Notifications)
 
 ## Resources
 
