@@ -1,10 +1,11 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { ProtectedRoute } from './ProtectedRoute.jsx';
-import { LoginPage } from '../features/auth/pages/LoginPage.jsx';
-import { DashboardPage } from '../features/profile/pages/DashboardPage.jsx';
-import { HomePage } from '../pages/Home.jsx';
-import { NotFoundPage } from '../pages/NotFound.jsx';
-import { ROUTES } from '../utils/constants.js';
+import { Routes, Route, Navigate } from "react-router-dom";
+import { ProtectedRoute } from "./ProtectedRoute.jsx";
+import { LoginPage } from "../features/auth/pages/LoginPage.jsx";
+import { DashboardPage } from "../features/profile/pages/DashboardPage.jsx";
+import { ActivityPage } from "../features/profile/pages/ActivityPage.jsx";
+import { HomePage } from "../pages/Home.jsx";
+import { NotFoundPage } from "../pages/NotFound.jsx";
+import { ROUTES } from "../utils/constants.js";
 
 export const AppRoutes = () => {
   return (
@@ -19,9 +20,16 @@ export const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+      <Route
+        path={ROUTES.ACTIVITY}
+        element={
+          <ProtectedRoute>
+            <ActivityPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
       <Route path="*" element={<Navigate to={ROUTES.NOT_FOUND} replace />} />
     </Routes>
   );
 };
-
