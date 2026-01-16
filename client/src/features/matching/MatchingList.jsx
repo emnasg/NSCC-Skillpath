@@ -70,7 +70,7 @@ export const MatchingList = () => {
 
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {matchingData.map((user) => (
           <ProfileCard
             key={user.id}

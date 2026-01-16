@@ -70,7 +70,7 @@ export const RequestModal = ({
       />
 
       <ModalActions>
-        <Button variant="primary" onClick={handleSubmit}>
+        <Button variant="default" onClick={handleSubmit}>
           Send Message
         </Button>
         <Button variant="secondary" onClick={handleCancel}>
