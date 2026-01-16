@@ -20,7 +20,14 @@ export const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
-      <Route path={ROUTES.ACTIVITY} element={<ActivityPage />} />
+      <Route
+        path={ROUTES.ACTIVITY}
+        element={
+          <ProtectedRoute>
+            <ActivityPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
       <Route path="*" element={<Navigate to={ROUTES.NOT_FOUND} replace />} />
     </Routes>

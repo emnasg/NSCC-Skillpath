@@ -1,117 +1,66 @@
-import { useState } from "react";
 import { Header } from "../../../components/layout/Header.jsx";
 import {
   Activity,
   ACTIVITY_TYPES,
 } from "../../../components/activity/Activity.jsx";
 
-// Mock data - replace with real data from API
-const initialActivities = [
+// Demo activities for testing UI
+const demoActivities = [
   {
     id: 1,
     type: ACTIVITY_TYPES.SKILLSWAP_PENDING,
-    title: "Trish initiated a Skillswap request",
-    message: "Request Message",
+    title: "Bob Smith initiated a Skillswap request",
+    message:
+      "Hi! I'd love to learn React from you. I can help you with Python and SQL in return!",
   },
   {
     id: 2,
     type: ACTIVITY_TYPES.HANDSHAKE_PENDING,
-    title: "Trish initiated a Handshake request",
-    message: "Request Message",
+    title: "Charlie Brown initiated a Handshake request",
+    message:
+      "Hey! I'm looking to improve my JavaScript skills. Would you be able to help?",
   },
   {
     id: 3,
     type: ACTIVITY_TYPES.HANDSHAKE_ACCEPTED,
-    title: "Accepted Handshake request with Ryan",
-    message: "Request Message",
+    title: "Accepted Handshake request from Diana Prince",
+    message:
+      "Hi Diana! I'd love to learn Node.js from you. Let me know when you're free!",
   },
   {
     id: 4,
     type: ACTIVITY_TYPES.HANDSHAKE_AWAITING,
-    title: "Accepted Handshake request with Ryan",
-    message: "Request Message",
-    statusText: "Awaiting Confirmation from Trish",
+    title: "Session with Frank Miller is ready to confirm",
+    message:
+      "Hey! Let's do a React session. I'm also happy to learn about Git from you!",
+    statusText: "Awaiting Confirmation",
   },
   {
     id: 5,
     type: ACTIVITY_TYPES.HANDSHAKE_COMPLETED,
-    title: "Completed Handshake session with Ryan",
-    message: "Request Message",
+    title: "Completed Handshake session with Grace Hopper",
+    message: "Hi Grace! I'd like to learn more about Git workflows from you.",
     statusText: "Session Completed",
   },
   {
     id: 6,
     type: ACTIVITY_TYPES.HANDSHAKE_DECLINED,
-    title: "Declined Handshake request with Robert",
-    message: "Request Message",
+    title: "Declined Handshake request with Henry Ford",
+    message: "Hi! I'm interested in learning React. Can we schedule a session?",
   },
 ];
 
 export const ActivityPage = () => {
-  const [activities, setActivities] = useState(initialActivities);
-
-  const handleAccept = async (id) => {
+  const handleAccept = (id) => {
     console.log("Accept activity:", id);
-    
-    // TODO: Make actual API call
-    // await api.acceptActivity(id);
-    
-    // Update the activity state to show "Mark as Done" button
-    setActivities((prevActivities) =>
-      prevActivities.map((activity) => {
-        if (activity.id === id) {
-          return {
-            ...activity,
-            type: ACTIVITY_TYPES.HANDSHAKE_ACCEPTED,
-            title: activity.title.replace("initiated", "Accepted"),
-          };
-        }
-        return activity;
-      })
-    );
   };
 
-  const handleDecline = async (id) => {
+  const handleDecline = (id) => {
     console.log("Decline activity:", id);
-    
-    // TODO: Make actual API call
-    // await api.declineActivity(id);
-    
-    // Update the activity state to declined
-    setActivities((prevActivities) =>
-      prevActivities.map((activity) => {
-        if (activity.id === id) {
-          return {
-            ...activity,
-            type: ACTIVITY_TYPES.HANDSHAKE_DECLINED,
-            title: activity.title.replace("initiated", "Declined"),
-          };
-        }
-        return activity;
-      })
-    );
   };
 
-  const handleMarkDone = async (id) => {
-    console.log("Mark done activity:", id);
-    
-    // TODO: Make actual API call
-    // await api.markActivityDone(id);
-    
-    // Update the activity state to completed
-    setActivities((prevActivities) =>
-      prevActivities.map((activity) => {
-        if (activity.id === id) {
-          return {
-            ...activity,
-            type: ACTIVITY_TYPES.HANDSHAKE_COMPLETED,
-            title: activity.title.replace("Accepted", "Completed"),
-            statusText: "Session Completed",
-          };
-        }
-        return activity;
-      })
-    );
+  const handleMarkDone = (id) => {
+    console.log("Mark activity as done:", id);
   };
 
   return (
@@ -119,7 +68,7 @@ export const ActivityPage = () => {
       <Header />
       <main className="container mx-auto px-8 py-8">
         <Activity
-          activities={activities}
+          activities={demoActivities}
           onAccept={handleAccept}
           onDecline={handleDecline}
           onMarkDone={handleMarkDone}
