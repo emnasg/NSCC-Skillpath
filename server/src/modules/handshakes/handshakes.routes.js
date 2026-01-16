@@ -88,5 +88,29 @@ router.patch(
   handshakeController.cancelHandshake
 );
 
+/**
+ * @route   PATCH /api/handshakes/:handshakeId/mark-done
+ * @desc    Helper marks session as done
+ * @access  Private
+ */
+router.patch(
+  '/:handshakeId/mark-done',
+  authenticate,
+  validate(handshakeSchemas.markSessionDoneSchema),
+  handshakeController.markSessionDone
+);
+
+/**
+ * @route   PATCH /api/handshakes/:handshakeId/confirm
+ * @desc    Learner confirms session happened and awards XP
+ * @access  Private
+ */
+router.patch(
+  '/:handshakeId/confirm',
+  authenticate,
+  validate(handshakeSchemas.confirmSessionSchema),
+  handshakeController.confirmSession
+);
+
 export default router;
 

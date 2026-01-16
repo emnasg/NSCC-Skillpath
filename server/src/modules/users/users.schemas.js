@@ -132,3 +132,12 @@ export const getUserHandshakesSchema = z.object({
   }),
 });
 
+/**
+ * Get user profile schema
+ */
+export const getUserProfileSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+});
+

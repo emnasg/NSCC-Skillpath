@@ -55,3 +55,21 @@ export const cancelHandshakeSchema = z.object({
   }),
 });
 
+/**
+ * Mark session done schema
+ */
+export const markSessionDoneSchema = z.object({
+  params: z.object({
+    handshakeId: z.string().min(1, 'Handshake ID is required'),
+  }),
+});
+
+/**
+ * Confirm session schema
+ */
+export const confirmSessionSchema = z.object({
+  params: z.object({
+    handshakeId: z.string().min(1, 'Handshake ID is required'),
+  }),
+});
+

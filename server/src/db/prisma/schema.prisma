@@ -36,6 +36,7 @@ model User {
   bio                String
   isActive           Boolean       @default(true)
   isOnboarded        Boolean       @default(false)
+  xp                 Int           @default(0)
   handshakesCompleted Int          @default(0)
   deletedAt          DateTime?
   createdAt          DateTime      @default(now())
@@ -88,6 +89,7 @@ model Handshake {
   senderId                String
   receiverId              String
   message                 String           @db.Text
+  isSkillSwap             Boolean          @default(false)
   status                  HandshakeStatus  @default(PENDING)
   acceptedAt              DateTime?
   completedAt             DateTime?

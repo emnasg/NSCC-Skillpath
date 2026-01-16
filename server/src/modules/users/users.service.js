@@ -661,3 +661,79 @@ export const recalculateOnboardingStatus = async (userId) => {
   return isOnboarded;
 };
 
+/**
+ * Get user profile including XP and handshakesCompleted
+ */
+export const getUserProfile = async (userId) => {
+  // Check if user exists
+  const user = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      deletedAt: null,
+    },
+    select: {
+      id: true,
+      email: true,
+      username: true,
+      firstName: true,
+      lastName: true,
+      xp: true,
+      handshakesCompleted: true,
+      createdAt: true,
+    },
+  });
+
+  if (!user) {
+    throw new NotFoundError('User not found');
+  }
+
+  // Get user skills (strengths and learning needs)
+  const userSkills = await prisma.userSkill.findMany({
+    where: {
+      userId,
+      deletedAt: null,
+    },
+    include: {
+      skill: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: 'asc',
+    },
+  });
+
+  // Separate strengths and learning needs
+  const strengths = userSkills
+    .filter((us) => us.type === 'STRENGTH')
+    .map((us) => ({
+      id: us.id,
+      skillId: us.skillId,
+      skillName: us.skill.name,
+    }));
+
+  const learningNeeds = userSkills
+    .filter((us) => us.type === 'LEARNING_NEED')
+    .map((us) => ({
+      id: us.id,
+      skillId: us.skillId,
+      skillName: us.skill.name,
+    }));
+
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    xp: user.xp,
+    handshakesCompleted: user.handshakesCompleted,
+    strengths,
+    learningNeeds,
+    createdAt: user.createdAt,
+  };
+};
+

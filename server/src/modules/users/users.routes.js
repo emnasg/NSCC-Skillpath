@@ -120,5 +120,17 @@ router.get(
   userController.getUserHandshakes
 );
 
+/**
+ * @route   GET /api/users/:userId/profile
+ * @desc    Get user profile including XP and handshakesCompleted
+ * @access  Private
+ */
+router.get(
+  '/:userId/profile',
+  authenticate,
+  validate(userSchemas.getUserProfileSchema),
+  userController.getUserProfile
+);
+
 export default router;
 
