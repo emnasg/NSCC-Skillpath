@@ -1,70 +1,35 @@
-import { Header } from '../../../components/layout/Header.jsx';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card.jsx';
-import { useAuth } from '../../../auth/useAuth.js';
+import { Header } from "../../../components/layout/Header.jsx";
+// import { useAuth } from "../../../auth/useAuth.js";
+import { Search } from "../../../components/ui/search.jsx";
+import { MatchingHeader } from "../../matching/MatchingHeader.jsx";
+import { MatchingList } from "../../matching/MatchingList.jsx";
 
 export const DashboardPage = () => {
-  const { user } = useAuth();
+  // const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#e4f5fe]">
       <Header />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-8 py-8">
         <div className="space-y-6">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
-            <p className="text-muted-foreground">Welcome to your SkillPath dashboard</p>
+          <div className="flex items-start gap-6 relative">
+            <div className="flex flex-col items-start gap-2 relative flex-1 grow-1">
+              <h1 className="text-[40px] font-black tracking-tight leading-[1.18]">
+                The Hub
+              </h1>
+              <p className="font-medium text-[#00000099] text-xl tracking-[-0.10px] leading-[30px]">
+                Swap skills, level up and get rewarded.
+              </p>
+            </div>
+            <Search />
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
-              <CardHeader>
-                <CardTitle>Profile</CardTitle>
-                <CardDescription>Your account information</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <p className="text-sm">
-                    <span className="font-medium">Name:</span>{' '}
-                    {user?.firstName && user?.lastName
-                      ? `${user.firstName} ${user.lastName}`
-                      : user?.username || 'N/A'}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">Email:</span> {user?.email || 'N/A'}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium">Username:</span> {user?.username || 'N/A'}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Handshakes</CardTitle>
-                <CardDescription>Your completed handshakes</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">{user?.handshakesCompleted || 0}</p>
-                <p className="text-sm text-muted-foreground">Total completed</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-                <CardDescription>Common tasks</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  More features coming soon...
-                </p>
-              </CardContent>
-            </Card>
+          <div className="flex flex-col gap-6 p-6 bg-white rounded-xl">
+            <MatchingHeader/>
+            <MatchingList/>
           </div>
         </div>
       </main>
     </div>
   );
 };
-
