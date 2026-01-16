@@ -8,9 +8,9 @@ export const DashboardPage = () => {
   // const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#e4f5fe]">
+    <div className="min-h-screen">
       <Header />
-      <main className="container mx-auto px-8 py-8">
+      <main className="container mx-auto px-8 py-8 bg-[#e4f5fe]">
         <div className="space-y-6">
           <div className="flex items-start gap-6 relative">
             <div className="flex flex-col items-start gap-2 relative flex-1 grow-1">
