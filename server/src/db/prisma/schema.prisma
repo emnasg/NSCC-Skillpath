@@ -59,7 +59,6 @@ model Skill {
 
   // Relationships
   userSkills  UserSkill[]
-  handshakes Handshake[]
 
   @@map("skills")
 }
@@ -88,7 +87,6 @@ model Handshake {
   id                      String           @id @default(cuid())
   senderId                String
   receiverId              String
-  skillId                 String
   message                 String           @db.Text
   status                  HandshakeStatus  @default(PENDING)
   acceptedAt              DateTime?
@@ -101,12 +99,10 @@ model Handshake {
   // Relationships
   sender                  User             @relation("HandshakeSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver                User             @relation("HandshakeReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
-  skill                   Skill            @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   // Indexes
   @@index([senderId])
   @@index([receiverId])
-  @@index([skillId])
   @@index([status])
   @@index([createdAt])
   @@map("handshakes")

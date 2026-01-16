@@ -119,3 +119,16 @@ export const getRecommendationsSchema = z.object({
   }),
 });
 
+/**
+ * Get user handshakes schema
+ */
+export const getUserHandshakesSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+  query: z.object({
+    status: z.enum(['PENDING', 'ACCEPTED', 'AWAITING_LEARNER_CONFIRMATION', 'COMPLETED', 'DECLINED', 'CANCELLED']).optional(),
+    direction: z.enum(['sent', 'received']).optional(),
+  }),
+});
+
