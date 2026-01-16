@@ -1,4 +1,4 @@
-import { Button } from "../../components/ui/button.jsx";
+import { Button } from "./button.jsx";
 import { FunnelIcon } from "@heroicons/react/24/outline";
 
 export const MatchingHeader = ({ onFilterClick }) => {

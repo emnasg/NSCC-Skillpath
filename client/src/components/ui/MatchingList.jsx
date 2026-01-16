@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ProfileCard } from "../../components/ui/profile.jsx";
-import { RequestModal } from "../../components/ui/request-modal.jsx";
+import { ProfileCard } from "./profile.jsx";
+import { RequestModal } from "./request-modal.jsx";
 
 const matchingData = [
   {

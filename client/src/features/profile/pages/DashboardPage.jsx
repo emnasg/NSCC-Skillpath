@@ -1,8 +1,8 @@
 import { Header } from "../../../components/layout/Header.jsx";
 // import { useAuth } from "../../../auth/useAuth.js";
 import { Search } from "../../../components/ui/search.jsx";
-import { MatchingHeader } from "../../matching/MatchingHeader.jsx";
-import { MatchingList } from "../../matching/MatchingList.jsx";
+import { MatchingHeader } from "../../../components/ui/MatchingHeader.jsx";
+import { MatchingList } from "../../../components/ui/MatchingList.jsx";
 
 export const DashboardPage = () => {
   // const { user } = useAuth();
