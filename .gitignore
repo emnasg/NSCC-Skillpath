@@ -35,7 +35,7 @@ Thumbs.db
 *.sublime-project
 *.sublime-workspace
 *.code-workspace
-.github/
+.github
 
 # Build outputs
 dist/
