@@ -15,6 +15,7 @@ export const ROUTES = {
   LOGIN: "/login",
   DASHBOARD: "/dashboard",
   PROFILE: "/profile/:userId",
+  ACTIVITY: "/activity",
   NOT_FOUND: "/404",
 };
 

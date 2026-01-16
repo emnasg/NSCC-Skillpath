@@ -3,6 +3,7 @@ import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { LoginPage } from "../features/auth/pages/LoginPage.jsx";
 import { DashboardPage } from "../features/profile/pages/DashboardPage.jsx";
 import { ProfilePage } from "../features/profile/pages/ProfilePage.jsx";
+import { ActivityPage } from "../features/profile/pages/ActivityPage.jsx";
 import { HomePage } from "../pages/Home.jsx";
 import { NotFoundPage } from "../pages/NotFound.jsx";
 import { ROUTES } from "../utils/constants.js";
@@ -21,7 +22,7 @@ export const AppRoutes = () => {
         }
       />
       <Route
-        path="/profile"
+        path={ROUTES.PROFILE}
         element={
           <ProtectedRoute>
             <ProfilePage />
@@ -29,10 +30,10 @@ export const AppRoutes = () => {
         }
       />
       <Route
-        path={ROUTES.PROFILE}
+        path={ROUTES.ACTIVITY}
         element={
           <ProtectedRoute>
-            <ProfilePage />
+            <ActivityPage />
           </ProtectedRoute>
         }
       />
