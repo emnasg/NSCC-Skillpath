@@ -25,8 +25,8 @@ export const DashboardPage = () => {
           </div>
 
           <div className="flex flex-col gap-6 p-6 bg-white rounded-xl">
-            <MatchingHeader/>
-            <MatchingList/>
+            <MatchingHeader />
+            <MatchingList />
           </div>
         </div>
       </main>
