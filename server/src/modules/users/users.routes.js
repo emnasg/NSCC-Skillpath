@@ -107,5 +107,30 @@ router.get(
   userController.getRecommendations
 );
 
+/**
+ * @route   GET /api/users/:userId/handshakes
+ * @desc    Get all handshake requests involving the logged-in user (both sent and received)
+ * @access  Private
+ */
+router.get(
+  '/:userId/handshakes',
+  authenticate,
+  authorize('userId', 'You can only view your own handshakes'),
+  validate(userSchemas.getUserHandshakesSchema),
+  userController.getUserHandshakes
+);
+
+/**
+ * @route   GET /api/users/:userId/profile
+ * @desc    Get user profile including XP and handshakesCompleted
+ * @access  Private
+ */
+router.get(
+  '/:userId/profile',
+  authenticate,
+  validate(userSchemas.getUserProfileSchema),
+  userController.getUserProfile
+);
+
 export default router;
 

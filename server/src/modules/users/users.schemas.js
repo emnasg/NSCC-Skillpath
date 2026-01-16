@@ -20,6 +20,7 @@ export const createUserSchema = z.object({
       .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
     firstName: z.string().min(1, 'First name is required').max(50, 'First name too long').optional(),
     lastName: z.string().max(50, 'Last name too long').optional(),
+    bio: z.string().min(1, 'Bio is required').max(500, 'Bio must not exceed 500 characters'),
   }),
 });
 
@@ -28,8 +29,15 @@ export const createUserSchema = z.object({
  */
 export const updateUserSchema = z.object({
   body: z.object({
+    username: z
+      .string()
+      .min(3, 'Username must be at least 3 characters')
+      .max(30, 'Username must not exceed 30 characters')
+      .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores')
+      .optional(),
     firstName: z.string().min(1).max(50).optional(),
     lastName: z.string().max(50).optional(),
+    bio: z.string().min(1, 'Bio cannot be empty').max(500, 'Bio must not exceed 500 characters').optional(),
     isActive: z.boolean().optional(),
   }),
   params: z.object({
@@ -106,6 +114,28 @@ export const saveUserSkillsSchema = z.object({
  * Get recommendations schema
  */
 export const getRecommendationsSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+});
+
+/**
+ * Get user handshakes schema
+ */
+export const getUserHandshakesSchema = z.object({
+  params: z.object({
+    userId: z.string().min(1, 'User ID is required'),
+  }),
+  query: z.object({
+    status: z.enum(['PENDING', 'ACCEPTED', 'AWAITING_LEARNER_CONFIRMATION', 'COMPLETED', 'DECLINED', 'CANCELLED']).optional(),
+    direction: z.enum(['sent', 'received']).optional(),
+  }),
+});
+
+/**
+ * Get user profile schema
+ */
+export const getUserProfileSchema = z.object({
   params: z.object({
     userId: z.string().min(1, 'User ID is required'),
   }),

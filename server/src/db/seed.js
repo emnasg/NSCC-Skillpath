@@ -1,6 +1,7 @@
 import prisma from './prismaClient.js';
 import { hashPassword } from '../common/utils/password.js';
 import { logger } from '../config/logger.js';
+import { recalculateOnboardingStatus } from '../modules/users/users.service.js';
 
 async function main() {
   logger.info('Starting database seed...');
@@ -113,6 +114,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Alice',
       lastName: 'Johnson',
+      bio: 'Frontend developer passionate about React and modern web technologies. Love building user-friendly interfaces!',
     },
     {
       email: 'bob.smith@nscc.ca',
@@ -120,6 +122,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Bob',
       lastName: 'Smith',
+      bio: 'Backend engineer specializing in Python and Node.js. Always eager to learn new technologies and share knowledge.',
     },
     {
       email: 'charlie.brown@nscc.ca',
@@ -127,6 +130,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Charlie',
       lastName: 'Brown',
+      bio: 'UI/UX designer with a passion for creating beautiful and functional designs. Looking to expand my technical skills.',
     },
     {
       email: 'diana.prince@nscc.ca',
@@ -134,6 +138,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Diana',
       lastName: 'Prince',
+      bio: 'Full-stack developer experienced in TypeScript and Node.js. Interested in learning more about databases and data management.',
     },
     {
       email: 'emma.watson@nscc.ca',
@@ -141,6 +146,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Emma',
       lastName: 'Watson',
+      bio: 'Database expert with deep knowledge of SQL, MySQL, and PostgreSQL. Excited to learn frontend frameworks.',
     },
     {
       email: 'frank.miller@nscc.ca',
@@ -148,6 +154,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Frank',
       lastName: 'Miller',
+      bio: 'Frontend expert specializing in React, Vue.js, and Angular. Looking to expand backend knowledge.',
     },
     {
       email: 'grace.hopper@nscc.ca',
@@ -155,6 +162,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Grace',
       lastName: 'Hopper',
+      bio: 'DevOps engineer with expertise in Git, Docker, and CI/CD pipelines. Eager to learn frontend development.',
     },
     {
       email: 'henry.ford@nscc.ca',
@@ -162,6 +170,7 @@ async function main() {
       password: 'Password123!',
       firstName: 'Henry',
       lastName: 'Ford',
+      bio: 'Data scientist passionate about Python, machine learning, and data analysis. Excited to learn web development.',
     },
   ];
 
@@ -331,6 +340,38 @@ async function main() {
   );
 
   // ============================================
+  // Recalculate Onboarding Status
+  // ============================================
+  logger.info('Recalculating onboarding status for all users...');
+
+  let onboardedCount = 0;
+  let notOnboardedCount = 0;
+
+  for (const user of createdUsers) {
+    try {
+      const isOnboarded = await recalculateOnboardingStatus(user.id);
+      if (isOnboarded) {
+        onboardedCount++;
+        logger.info({ userId: user.id, username: user.username }, 'User is onboarded');
+      } else {
+        notOnboardedCount++;
+        logger.info({ userId: user.id, username: user.username }, 'User is not onboarded (missing bio or skills)');
+      }
+    } catch (error) {
+      logger.error({ userId: user.id, username: user.username, error: error.message }, 'Failed to recalculate onboarding status');
+    }
+  }
+
+  logger.info(
+    {
+      totalUsers: createdUsers.length,
+      onboarded: onboardedCount,
+      notOnboarded: notOnboardedCount,
+    },
+    'Onboarding status recalculation completed'
+  );
+
+  // ============================================
   // Summary
   // ============================================
   logger.info('Database seed completed successfully');
@@ -345,7 +386,12 @@ async function main() {
   logger.info('Test user credentials:');
   logger.info('Email: alice.johnson@nscc.ca, Username: alicej, Password: Password123!');
   logger.info('Email: bob.smith@nscc.ca, Username: bobsmith, Password: Password123!');
+  logger.info('Email: frank.miller@nscc.ca, Username: frankm, Password: Password123!');
   logger.info('(All users use the same password: Password123!)');
+  logger.info('');
+  logger.info('Onboarding Status:');
+  logger.info(`- ${onboardedCount} users are onboarded (have username + bio + skills)`);
+  logger.info(`- ${notOnboardedCount} users are not onboarded (missing skills)`);
 
   // Log expected skill swaps for testing recommendations
   logger.info('');

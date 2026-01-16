@@ -112,3 +112,31 @@ export const getRecommendations = async (req, res, next) => {
   }
 };
 
+/**
+ * Get user handshakes
+ */
+export const getUserHandshakes = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const filters = req.query;
+    const { getUserHandshakes } = await import('../handshakes/handshakes.service.js');
+    const handshakes = await getUserHandshakes(userId, filters);
+    return sendSuccess(res, 'Handshakes retrieved successfully', handshakes);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get user profile
+ */
+export const getUserProfile = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const profile = await userService.getUserProfile(userId);
+    return sendSuccess(res, 'User profile retrieved successfully', profile);
+  } catch (error) {
+    next(error);
+  }
+};
+
