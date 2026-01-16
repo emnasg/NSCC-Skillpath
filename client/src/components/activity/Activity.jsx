@@ -1,97 +1,147 @@
-const ACTIVITY_TYPES = {
-  SKILLSWAP_PENDING: "skillswap_pending",
-  HANDSHAKE_PENDING: "handshake_pending",
-  HANDSHAKE_ACCEPTED: "handshake_accepted",
-  HANDSHAKE_AWAITING: "handshake_awaiting",
-  HANDSHAKE_COMPLETED: "handshake_completed",
-  HANDSHAKE_DECLINED: "handshake_declined",
-};
+import {
+  SparklesIcon,
+  SwatchIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+} from "@heroicons/react/24/outline";
 
-const getCardStyles = (type) => {
-  switch (type) {
-    case ACTIVITY_TYPES.SKILLSWAP_PENDING:
+const getCardStyles = (status, isSkillSwap) => {
+  // Skillswap has special styling
+  if (status === "PENDING" && isSkillSwap) {
+    return {
+      bg: "bg-white",
+      border: "border-[#4b24e9]",
+      badgeBg: "bg-[#4b24e9]",
+      icon: SparklesIcon,
+      xp: 300,
+    };
+  }
+
+  switch (status) {
+    case "PENDING":
       return {
-        bg: "bg-[#f4f1ff]",
-        border: "border-[#4b24e9]",
-        badgeBg: "bg-[#4b24e9]",
-        icon: "https://www.figma.com/api/mcp/asset/9e9e75af-8065-459e-833e-8c1ebd8f096c",
-        xp: 300,
-      };
-    case ACTIVITY_TYPES.HANDSHAKE_PENDING:
-      return {
-        bg: "bg-[#f1f8ff]",
+        bg: "bg-white",
         border: "border-[#147eea]",
         badgeBg: "bg-[#0f74dc]",
-        icon: "https://www.figma.com/api/mcp/asset/39831afd-9703-4766-8cca-2f32c39c482f",
+        icon: SwatchIcon,
         xp: 100,
       };
-    case ACTIVITY_TYPES.HANDSHAKE_ACCEPTED:
-    case ACTIVITY_TYPES.HANDSHAKE_AWAITING:
+    case "ACCEPTED":
+    case "AWAITING_LEARNER_CONFIRMATION":
       return {
-        bg: "bg-[#f1f8ff]",
+        bg: "bg-white",
         border: "border-[#147eea]",
         badgeBg: "bg-[#0f74dc]",
-        icon: "https://www.figma.com/api/mcp/asset/39831afd-9703-4766-8cca-2f32c39c482f",
+        icon: SwatchIcon,
         xp: 100,
       };
-    case ACTIVITY_TYPES.HANDSHAKE_COMPLETED:
+    case "COMPLETED":
       return {
-        bg: "bg-[#f1fff8]",
+        bg: "bg-white",
         border: "border-[#057f46]",
         badgeBg: "bg-[#057f46]",
-        icon: "https://www.figma.com/api/mcp/asset/4611aba3-44bf-48f4-835e-42bc16d7aa7b",
+        icon: CheckCircleIcon,
         xp: 100,
       };
-    case ACTIVITY_TYPES.HANDSHAKE_DECLINED:
+    case "DECLINED":
+    case "CANCELLED":
       return {
-        bg: "bg-[#fff1f1]",
+        bg: "bg-white",
         border: "border-[#dd0841]",
         badgeBg: "bg-[#dd0841]",
-        icon: "https://www.figma.com/api/mcp/asset/bca868fe-1183-4234-8e23-de9b30512b5f",
+        icon: XCircleIcon,
         xp: 100,
       };
     default:
       return {
-        bg: "bg-[#f1f8ff]",
+        bg: "bg-white",
         border: "border-[#147eea]",
         badgeBg: "bg-[#0f74dc]",
-        icon: "https://www.figma.com/api/mcp/asset/39831afd-9703-4766-8cca-2f32c39c482f",
+        icon: SwatchIcon,
         xp: 100,
       };
   }
 };
 
-const ActivityCard = ({
-  type,
-  title,
-  message,
-  onAccept,
-  onDecline,
-  onMarkDone,
-  statusText,
-}) => {
-  const styles = getCardStyles(type);
+const ActivityCard = ({ handshake, onAccept, onDecline, onMarkDone }) => {
+  const { status, isSkillSwap, direction, message, otherUser } = handshake;
+  const styles = getCardStyles(status, isSkillSwap);
 
-  const showActions =
-    type === ACTIVITY_TYPES.SKILLSWAP_PENDING ||
-    type === ACTIVITY_TYPES.HANDSHAKE_PENDING;
-  const showMarkDone = type === ACTIVITY_TYPES.HANDSHAKE_ACCEPTED;
+  // Determine title based on status and direction
+  let title;
+  if (status === "PENDING") {
+    if (direction === "received") {
+      title = `${otherUser.name} initiated a ${
+        isSkillSwap ? "Skillswap" : "Handshake"
+      } request`;
+    } else {
+      title = `Sent a ${isSkillSwap ? "Skillswap" : "Handshake"} request to ${
+        otherUser.name
+      }`;
+    }
+  } else if (status === "ACCEPTED") {
+    if (direction === "received") {
+      title = `Accepted ${
+        isSkillSwap ? "Skillswap" : "Handshake"
+      } request with ${otherUser.name}`;
+    } else {
+      title = `${otherUser.name} accepted your ${
+        isSkillSwap ? "Skillswap" : "Handshake"
+      } request`;
+    }
+  } else if (status === "AWAITING_LEARNER_CONFIRMATION") {
+    if (direction === "sent") {
+      title = `Session with ${otherUser.name} is ready to confirm`;
+    } else {
+      title = `Marked session as done with ${otherUser.name}`;
+    }
+  } else if (status === "COMPLETED") {
+    title = `Completed ${
+      isSkillSwap ? "Skillswap" : "Handshake"
+    } session with ${otherUser.name}`;
+  } else if (status === "DECLINED" || status === "CANCELLED") {
+    if (direction === "received") {
+      title = `Declined ${
+        isSkillSwap ? "Skillswap" : "Handshake"
+      } request with ${otherUser.name}`;
+    } else {
+      title = `${otherUser.name} rejected your ${
+        isSkillSwap ? "Skillswap" : "Handshake"
+      } request`;
+    }
+  }
+
+  // Determine status text
+  let statusText;
+  if (status === "PENDING" && direction === "sent") {
+    statusText = `Awaiting Confirmation from ${otherUser.name}`;
+  } else if (status === "ACCEPTED" && direction === "sent") {
+    statusText = `Waiting for ${otherUser.name} to mark session as done`;
+  } else if (
+    status === "AWAITING_LEARNER_CONFIRMATION" &&
+    direction === "received"
+  ) {
+    statusText = `Awaiting Confirmation from ${otherUser.name}`;
+  } else if (status === "COMPLETED") {
+    statusText = "Session Completed";
+  }
+
+  const showActions = status === "PENDING" && direction === "received";
+  const showMarkDone =
+    (status === "ACCEPTED" && direction === "received") ||
+    (status === "AWAITING_LEARNER_CONFIRMATION" && direction === "sent");
   const showStatus =
-    type === ACTIVITY_TYPES.HANDSHAKE_AWAITING ||
-    type === ACTIVITY_TYPES.HANDSHAKE_COMPLETED;
+    (status === "PENDING" && direction === "sent") ||
+    (status === "ACCEPTED" && direction === "sent") ||
+    (status === "AWAITING_LEARNER_CONFIRMATION" && direction === "received") ||
+    status === "COMPLETED";
 
   return (
     <div
       className={`${styles.bg} border ${styles.border} border-solid flex flex-col gap-2 overflow-hidden p-5 rounded-lg w-full relative`}
     >
       <div className="flex gap-2 items-center w-full">
-        <div className="w-6 h-6">
-          <img
-            alt="Activity icon"
-            className="block max-w-none w-full h-full"
-            src={styles.icon}
-          />
-        </div>
+        <styles.icon className="w-6 h-6 text-black" />
         <p className="flex-1 font-bold leading-[1.5] text-base text-black whitespace-pre-wrap">
           {title}
         </p>
@@ -115,10 +165,12 @@ const ActivityCard = ({
       {showMarkDone && (
         <div className="flex h-6 justify-end w-full">
           <p
-            className="font-bold leading-[1.5] text-base text-black cursor-pointer"
+            className="font-bold leading-[1.5] text-base cursor-pointer"
             onClick={onMarkDone}
           >
-            Mark Session as Done
+            {status === "AWAITING_LEARNER_CONFIRMATION" && direction === "sent"
+              ? "Confirm Session"
+              : "Mark Session as Done"}
           </p>
         </div>
       )}
@@ -127,8 +179,13 @@ const ActivityCard = ({
         <div className="flex h-6 justify-end w-full">
           <p
             className={`font-bold leading-[1.5] text-base ${
-              type === ACTIVITY_TYPES.HANDSHAKE_AWAITING
+              status === "AWAITING_LEARNER_CONFIRMATION" &&
+              direction === "received"
                 ? "italic text-[rgba(0,0,0,0.6)]"
+                : status === "PENDING" && direction === "sent"
+                ? "text-[rgba(0,0,0,0.3)]"
+                : status === "ACCEPTED" && direction === "sent"
+                ? "text-[rgba(0,0,0,0.3)]"
                 : "text-[rgba(0,0,0,0.6)]"
             }`}
           >
@@ -148,23 +205,18 @@ const ActivityCard = ({
   );
 };
 
-export const Activity = ({ activities, onAccept, onDecline, onMarkDone }) => {
+export const Activity = ({ handshakes, onAccept, onDecline, onMarkDone }) => {
   return (
     <div className="flex flex-col gap-4 w-full">
-      {activities.map((activity) => (
+      {handshakes.map((handshake) => (
         <ActivityCard
-          key={activity.id}
-          type={activity.type}
-          title={activity.title}
-          message={activity.message}
-          statusText={activity.statusText}
-          onAccept={() => onAccept(activity.id)}
-          onDecline={() => onDecline(activity.id)}
-          onMarkDone={() => onMarkDone(activity.id)}
+          key={handshake.id}
+          handshake={handshake}
+          onAccept={() => onAccept(handshake.id)}
+          onDecline={() => onDecline(handshake.id)}
+          onMarkDone={() => onMarkDone(handshake.id)}
         />
       ))}
     </div>
   );
 };
-
-export { ACTIVITY_TYPES };
