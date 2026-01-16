@@ -99,3 +99,31 @@ export const cancelHandshake = async (req, res, next) => {
   }
 };
 
+/**
+ * Mark session as done (Helper/Receiver)
+ */
+export const markSessionDone = async (req, res, next) => {
+  try {
+    const { handshakeId } = req.params;
+    const userId = req.user.id;
+    const handshake = await handshakeService.markSessionDone(handshakeId, userId);
+    return sendSuccess(res, 'Session marked as done successfully', handshake);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Confirm session happened (Learner/Sender)
+ */
+export const confirmSession = async (req, res, next) => {
+  try {
+    const { handshakeId } = req.params;
+    const userId = req.user.id;
+    const result = await handshakeService.confirmSession(handshakeId, userId);
+    return sendSuccess(res, 'Session confirmed successfully', result);
+  } catch (error) {
+    next(error);
+  }
+};
+

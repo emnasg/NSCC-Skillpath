@@ -127,3 +127,16 @@ export const getUserHandshakes = async (req, res, next) => {
   }
 };
 
+/**
+ * Get user profile
+ */
+export const getUserProfile = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const profile = await userService.getUserProfile(userId);
+    return sendSuccess(res, 'User profile retrieved successfully', profile);
+  } catch (error) {
+    next(error);
+  }
+};
+

@@ -199,12 +199,43 @@ export const createHandshake = async (senderId, handshakeData) => {
     throw new ConflictError('A pending handshake request already exists with this user');
   }
 
+  // Determine if this is a skill swap (mutual match)
+  // Get sender's strengths
+  const senderStrengths = await prisma.userSkill.findMany({
+    where: {
+      userId: senderId,
+      type: 'STRENGTH',
+      deletedAt: null,
+    },
+    select: {
+      skillId: true,
+    },
+  });
+
+  // Get receiver's learning needs
+  const receiverLearningNeeds = await prisma.userSkill.findMany({
+    where: {
+      userId: receiverId,
+      type: 'LEARNING_NEED',
+      deletedAt: null,
+    },
+    select: {
+      skillId: true,
+    },
+  });
+
+  // Check if this is a skill swap (sender can teach receiver a skill)
+  const senderStrengthIds = senderStrengths.map((ss) => ss.skillId);
+  const receiverLearningNeedIds = receiverLearningNeeds.map((rln) => rln.skillId);
+  const isSkillSwap = senderStrengthIds.some((skillId) => receiverLearningNeedIds.includes(skillId));
+
   // Create handshake
   const handshake = await prisma.handshake.create({
     data: {
       senderId,
       receiverId,
       message,
+      isSkillSwap,
       status: 'PENDING',
     },
     select: {
@@ -212,6 +243,7 @@ export const createHandshake = async (senderId, handshakeData) => {
       senderId: true,
       receiverId: true,
       message: true,
+      isSkillSwap: true,
       status: true,
       createdAt: true,
     },
@@ -322,6 +354,7 @@ export const getUserHandshakes = async (userId, filters = {}) => {
       },
       status: handshake.status,
       message: handshake.message,
+      isSkillSwap: handshake.isSkillSwap,
       createdAt: handshake.createdAt,
       acceptedAt: handshake.acceptedAt,
       completedAt: handshake.completedAt,
@@ -395,6 +428,7 @@ export const getHandshakeById = async (handshakeId, userId) => {
       email: handshake.receiver.email,
     },
     message: handshake.message,
+    isSkillSwap: handshake.isSkillSwap,
     status: handshake.status,
     createdAt: handshake.createdAt,
     acceptedAt: handshake.acceptedAt,
@@ -526,5 +560,169 @@ export const cancelHandshake = async (handshakeId, userId) => {
 
   logger.info({ handshakeId, userId }, 'Handshake cancelled');
   return updatedHandshake;
+};
+
+/**
+ * Mark session as done (Helper/Receiver)
+ * Updates status to AWAITING_LEARNER_CONFIRMATION
+ */
+export const markSessionDone = async (handshakeId, userId) => {
+  const handshake = await prisma.handshake.findFirst({
+    where: {
+      id: handshakeId,
+      deletedAt: null,
+    },
+  });
+
+  if (!handshake) {
+    throw new NotFoundError('Handshake not found');
+  }
+
+  // Verify user is the receiver (helper)
+  if (handshake.receiverId !== userId) {
+    throw new ForbiddenError('Only the receiver (helper) can mark session as done');
+  }
+
+  // Verify status is ACCEPTED
+  if (handshake.status !== 'ACCEPTED') {
+    throw new BadRequestError(`Cannot mark session done with status: ${handshake.status}`);
+  }
+
+  // Update handshake
+  const updatedHandshake = await prisma.handshake.update({
+    where: { id: handshakeId },
+    data: {
+      status: 'AWAITING_LEARNER_CONFIRMATION',
+      sessionCoordinatedAt: new Date(),
+    },
+    select: {
+      id: true,
+      status: true,
+      sessionCoordinatedAt: true,
+    },
+  });
+
+  logger.info({ handshakeId, userId }, 'Session marked as done');
+  return updatedHandshake;
+};
+
+/**
+ * Confirm session happened (Learner/Sender)
+ * Updates status to COMPLETED and awards XP based on handshake type
+ */
+export const confirmSession = async (handshakeId, userId) => {
+  const handshake = await prisma.handshake.findFirst({
+    where: {
+      id: handshakeId,
+      deletedAt: null,
+    },
+  });
+
+  if (!handshake) {
+    throw new NotFoundError('Handshake not found');
+  }
+
+  // Verify user is the sender (learner)
+  if (handshake.senderId !== userId) {
+    throw new ForbiddenError('Only the sender (learner) can confirm session');
+  }
+
+  // Verify status is AWAITING_LEARNER_CONFIRMATION
+  if (handshake.status !== 'AWAITING_LEARNER_CONFIRMATION') {
+    throw new BadRequestError(`Cannot confirm session with status: ${handshake.status}`);
+  }
+
+  const senderXp = handshake.isSkillSwap ? 300 : 0;
+  const receiverXp = handshake.isSkillSwap ? 300 : 100;
+
+  // Update handshake and award XP in a transaction
+  const result = await prisma.$transaction(async (tx) => {
+    // Update handshake status
+    const updatedHandshake = await tx.handshake.update({
+      where: { id: handshakeId },
+      data: {
+        status: 'COMPLETED',
+        completedAt: new Date(),
+      },
+      select: {
+        id: true,
+        status: true,
+        completedAt: true,
+        isSkillSwap: true,
+      },
+    });
+
+    // Award XP to sender if applicable, and always increment handshakesCompleted
+    let senderXpResult;
+    if (senderXp > 0) {
+      const updatedSender = await tx.user.update({
+        where: { id: handshake.senderId },
+        data: {
+          xp: { increment: senderXp },
+          handshakesCompleted: { increment: 1 },
+        },
+        select: {
+          xp: true,
+        },
+      });
+      senderXpResult = {
+        xp: senderXp,
+        totalXp: updatedSender.xp,
+      };
+    } else {
+      // Still increment handshakesCompleted even if no XP
+      const updatedSender = await tx.user.update({
+        where: { id: handshake.senderId },
+        data: {
+          handshakesCompleted: { increment: 1 },
+        },
+        select: {
+          xp: true,
+        },
+      });
+      senderXpResult = {
+        xp: 0,
+        totalXp: updatedSender.xp,
+      };
+    }
+
+    // Award XP to receiver
+    const updatedReceiver = await tx.user.update({
+      where: { id: handshake.receiverId },
+      data: {
+        xp: { increment: receiverXp },
+        handshakesCompleted: { increment: 1 },
+      },
+      select: {
+        xp: true,
+      },
+    });
+
+    const receiverXpResult = {
+      xp: receiverXp,
+      totalXp: updatedReceiver.xp,
+    };
+
+    return {
+      handshake: updatedHandshake,
+      xpAwarded: {
+        sender: senderXpResult,
+        receiver: receiverXpResult,
+      },
+    };
+  });
+
+  logger.info(
+    { handshakeId, userId, senderXp, receiverXp, isSkillSwap: handshake.isSkillSwap },
+    'Session confirmed and XP awarded'
+  );
+
+  return {
+    id: result.handshake.id,
+    status: result.handshake.status,
+    completedAt: result.handshake.completedAt,
+    isSkillSwap: result.handshake.isSkillSwap,
+    xpAwarded: result.xpAwarded,
+  };
 };
 
