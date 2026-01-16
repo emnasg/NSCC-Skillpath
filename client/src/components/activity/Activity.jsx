@@ -150,41 +150,19 @@ const ActivityCard = ({
 
 export const Activity = ({ activities, onAccept, onDecline, onMarkDone }) => {
   return (
-    <div className="bg-[#e4f5fe] flex flex-col gap-6 p-6 rounded-xl">
-      {/* Header Section */}
-      <div className="flex items-start justify-between w-full">
-        <h1 className="text-[28px] font-extrabold tracking-[-0.7px] leading-[1.8] text-black">
-          Activity
-        </h1>
-        <div className="bg-[#b5e5fd] flex gap-2 h-12 items-center justify-center overflow-hidden px-3 py-3 rounded-xl">
-          <div className="w-6 h-6">
-            <img
-              alt="Filter"
-              className="block max-w-none w-full h-full"
-              src="https://www.figma.com/api/mcp/asset/a9d33520-e116-48cb-a16f-691cbc6ebab7"
-            />
-          </div>
-          <p className="font-medium leading-[1.5] text-base text-black">
-            Pending
-          </p>
-        </div>
-      </div>
-
-      {/* Activity List */}
-      <div className="flex flex-col gap-4 w-full">
-        {activities.map((activity) => (
-          <ActivityCard
-            key={activity.id}
-            type={activity.type}
-            title={activity.title}
-            message={activity.message}
-            statusText={activity.statusText}
-            onAccept={() => onAccept(activity.id)}
-            onDecline={() => onDecline(activity.id)}
-            onMarkDone={() => onMarkDone(activity.id)}
-          />
-        ))}
-      </div>
+    <div className="flex flex-col gap-4 w-full">
+      {activities.map((activity) => (
+        <ActivityCard
+          key={activity.id}
+          type={activity.type}
+          title={activity.title}
+          message={activity.message}
+          statusText={activity.statusText}
+          onAccept={() => onAccept(activity.id)}
+          onDecline={() => onDecline(activity.id)}
+          onMarkDone={() => onMarkDone(activity.id)}
+        />
+      ))}
     </div>
   );
 };

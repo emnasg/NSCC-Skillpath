@@ -3,6 +3,7 @@ import {
   Activity,
   ACTIVITY_TYPES,
 } from "../../../components/activity/Activity.jsx";
+import { FunnelIcon } from "@heroicons/react/24/outline";
 
 // Demo activities for testing UI
 const demoActivities = [
@@ -64,15 +65,31 @@ export const ActivityPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#e4f5fe]">
+    <div className="min-h-screen bg-white">
       <Header />
-      <main className="container mx-auto px-8 py-8">
-        <Activity
-          activities={demoActivities}
-          onAccept={handleAccept}
-          onDecline={handleDecline}
-          onMarkDone={handleMarkDone}
-        />
+      <main className="container mx-auto px-8 py-8 max-w-[900px]">
+        <div className="bg-[#e4f5fe] rounded-xl p-6 flex flex-col gap-6">
+          {/* Header */}
+          <div className="flex items-start justify-between w-full">
+            <h1 className="text-[28px] font-black text-black tracking-[-0.7px] leading-[1.8]">
+              Activity
+            </h1>
+            <button className="bg-[#b5e5fd] h-12 flex items-center gap-2 px-3 py-3 rounded-xl">
+              <FunnelIcon className="w-6 h-6 text-black" />
+              <span className="font-medium text-base text-black leading-[1.5]">
+                Pending
+              </span>
+            </button>
+          </div>
+
+          {/* Activities List */}
+          <Activity
+            activities={demoActivities}
+            onAccept={handleAccept}
+            onDecline={handleDecline}
+            onMarkDone={handleMarkDone}
+          />
+        </div>
       </main>
     </div>
   );
