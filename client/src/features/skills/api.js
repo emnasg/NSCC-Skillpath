@@ -2,10 +2,16 @@ import apiClient from '../../api/axios.js';
 
 /**
  * Skills API functions
- * TODO: Implement skills API endpoints
  */
 
 export const skillsApi = {
-  // Placeholder for future implementation
+  /**
+   * Get all available skills
+   * @returns {Promise} API response
+   */
+  getSkills: async () => {
+    const response = await apiClient.get('/skills');
+    return response.data;
+  },
 };
 
