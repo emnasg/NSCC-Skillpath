@@ -1,95 +1,115 @@
 import { Header } from "../../../components/layout/Header.jsx";
-import { Activity } from "../../../components/activity/Activity.jsx";
-import { FunnelIcon } from "@heroicons/react/24/outline";
+import { FunnelIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
+import { Tabs } from "../../../components/ui/tabs.jsx";
+import { SkillswapRequest } from "../../../components/ui/skillswap-request.jsx";
+import { REQUEST_STATUSES } from "../../../components/ui/requestStatus.js";
+import { useRequests } from "../hooks/useRequests.js";
 
-// Demo handshakes matching backend API response structure
-const demoHandshakes = [
-  {
-    id: 1,
-    status: "PENDING",
-    isSkillSwap: true,
-    direction: "received",
-    message:
-      "Hi! I'd love to learn React from you. I can help you with Python and SQL in return!",
-    otherUser: {
-      name: "Bob Smith",
-    },
-  },
-  {
-    id: 2,
-    status: "PENDING",
-    isSkillSwap: false,
-    direction: "received",
-    message:
-      "Hey! I'm looking to improve my JavaScript skills. Would you be able to help?",
-    otherUser: {
-      name: "Charlie Brown",
-    },
-  },
-  {
-    id: 3,
-    status: "ACCEPTED",
-    isSkillSwap: false,
-    direction: "received",
-    message:
-      "Hi! I'd love to learn Node.js from you. Let me know when you're free!",
-    otherUser: {
-      name: "Diana Prince",
-    },
-  },
-  {
-    id: 4,
-    status: "AWAITING_LEARNER_CONFIRMATION",
-    isSkillSwap: false,
-    direction: "sent",
-    message:
-      "Hey! Let's do a React session. I'm also happy to learn about Git from you!",
-    otherUser: {
-      name: "Frank Miller",
-    },
-  },
-  {
-    id: 5,
-    status: "COMPLETED",
-    isSkillSwap: false,
-    direction: "sent",
-    message: "Hi Grace! I'd like to learn more about Git workflows from you.",
-    otherUser: {
-      name: "Grace Hopper",
-    },
-  },
-  {
-    id: 6,
-    status: "DECLINED",
-    isSkillSwap: false,
-    direction: "received",
-    message: "Hi! I'm interested in learning React. Can we schedule a session?",
-    otherUser: {
-      name: "Henry Ford",
-    },
-  },
-];
+// Demo data - TO BE REMOVED when backend is ready
+// const demoHandshakes = [];
 
 export const ActivityPage = () => {
-  const [activeTab, setActiveTab] = useState("received");
+  const [activeTab, setActiveTab] = useState(0);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState("All");
 
-  const handleAccept = (id) => {
-    console.log("Accept activity:", id);
+  // Use custom hook for requests management
+  const {
+    incomingRequests,
+    outgoingRequests,
+    handleAccept,
+    handleDecline,
+    handleMarkDone,
+    handleConfirm,
+    handleSessionCompleted,
+  } = useRequests();
+
+  const filterOptions = [
+    "All",
+    "Pending",
+    "Mark Session as Done",
+    "Waiting for Confirmation",
+    "Confirm Session",
+    "Session Completed",
+    "Declined",
+  ];
+
+  // Get status text for filtering
+  const getStatusText = (status) => {
+    if (status === REQUEST_STATUSES.PENDING) return "Pending";
+    if (status === REQUEST_STATUSES.ACCEPTED_MARK_AS_DONE)
+      return "Mark Session as Done";
+    if (status === REQUEST_STATUSES.ACCEPTED_AWAITING_CONFIRMATION)
+      return "Waiting for Confirmation";
+    if (status === REQUEST_STATUSES.ACCEPTED_CONFIRM_SESSION)
+      return "Confirm Session";
+    if (status === REQUEST_STATUSES.SESSION_COMPLETED)
+      return "Session Completed";
+    if (status === REQUEST_STATUSES.DECLINED) return "Declined";
+    return status;
   };
 
-  const handleDecline = (id) => {
-    console.log("Decline activity:", id);
+  // Apply filter to requests
+  const filterRequests = (requestsList) => {
+    if (selectedFilter === "All") return requestsList;
+    return requestsList.filter(
+      (request) => getStatusText(request.status) === selectedFilter
+    );
   };
 
-  const handleMarkDone = (id) => {
-    console.log("Mark activity as done:", id);
-  };
+  const filteredIncoming = filterRequests(incomingRequests);
+  const filteredOutgoing = filterRequests(outgoingRequests);
 
-  // Filter handshakes based on active tab
-  const filteredHandshakes = demoHandshakes.filter(
-    (handshake) => handshake.direction === activeTab
-  );
+  // Tab configuration
+  const tabs = [
+    {
+      label: "Sent Request",
+      content: (
+        <div className="flex flex-col gap-4">
+          {filteredOutgoing.map((request) => (
+            <SkillswapRequest
+              key={request.id}
+              requestId={request.id}
+              type={request.type}
+              delivery={request.delivery}
+              requestStatus={request.status}
+              otherUser={request.otherUser}
+              message={request.message}
+              onAccept={handleAccept}
+              onDecline={handleDecline}
+              onMarkDone={handleMarkDone}
+              onConfirm={handleConfirm}
+              onSessionCompleted={handleSessionCompleted}
+            />
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: "Received Request",
+      content: (
+        <div className="flex flex-col gap-4">
+          {filteredIncoming.map((request) => (
+            <SkillswapRequest
+              key={request.id}
+              requestId={request.id}
+              type={request.type}
+              delivery={request.delivery}
+              requestStatus={request.status}
+              otherUser={request.otherUser}
+              message={request.message}
+              onAccept={handleAccept}
+              onDecline={handleDecline}
+              onMarkDone={handleMarkDone}
+              onConfirm={handleConfirm}
+              onSessionCompleted={handleSessionCompleted}
+            />
+          ))}
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -101,45 +121,48 @@ export const ActivityPage = () => {
             <h1 className="text-[28px] font-black text-black tracking-[-0.7px] leading-[1.8]">
               Activity
             </h1>
-            <button className="bg-white h-12 flex items-center gap-2 px-3 py-3 rounded-xl">
-              <FunnelIcon className="w-6 h-6 text-black" />
-              <span className="font-medium text-base text-black leading-[1.5]">
-                All
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setIsFilterOpen(!isFilterOpen)}
+                className="bg-white flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.1),0px_0px_0px_0.5px_rgba(0,0,0,0.15)] hover:bg-gray-50 transition-colors"
+              >
+                <FunnelIcon className="w-[24px] h-[24px] text-black" />
+                <span className="font-medium text-[16px] text-black leading-[1.5]">
+                  {selectedFilter}
+                </span>
+                <ChevronDownIcon
+                  className={`w-[16px] h-[16px] text-black transition-transform ${
+                    isFilterOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {/* Filter Dropdown */}
+              {isFilterOpen && (
+                <div className="absolute right-0 mt-2 bg-white rounded-[8px] shadow-[0px_4px_6px_0px_rgba(0,0,0,0.1)] z-50 min-w-[200px] overflow-hidden">
+                  {filterOptions.map((option) => (
+                    <button
+                      key={option}
+                      onClick={() => {
+                        setSelectedFilter(option);
+                        setIsFilterOpen(false);
+                      }}
+                      className={`w-full text-left px-[12px] py-[8px] font-medium text-[14px] leading-[1.5] transition-colors ${
+                        selectedFilter === option
+                          ? "bg-[#004780] text-white"
+                          : "text-black hover:bg-[#edf1f4]"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Tabs */}
-          <div className="flex w-full border-b border-[rgba(0,0,0,0.15)]">
-            <button
-              onClick={() => setActiveTab("received")}
-              className={`flex-1 flex items-center justify-center p-3 font-bold text-base leading-[1.5] h-12 ${
-                activeTab === "received"
-                  ? "text-black border-b-2 border-black"
-                  : "text-[rgba(0,0,0,0.6)]"
-              }`}
-            >
-              Received Request
-            </button>
-            <button
-              onClick={() => setActiveTab("sent")}
-              className={`flex-1 flex items-center justify-center p-3 font-bold text-base leading-[1.5] h-12 ${
-                activeTab === "sent"
-                  ? "text-black border-b-2 border-black"
-                  : "text-[rgba(0,0,0,0.6)]"
-              }`}
-            >
-              Sent Request
-            </button>
-          </div>
-
-          {/* Activities List */}
-          <Activity
-            handshakes={filteredHandshakes}
-            onAccept={handleAccept}
-            onDecline={handleDecline}
-            onMarkDone={handleMarkDone}
-          />
+          {/* Tabs Component */}
+          <Tabs tabs={tabs} defaultTab={activeTab} onTabChange={setActiveTab} />
         </div>
       </main>
     </div>
