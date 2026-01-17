@@ -14,9 +14,9 @@ export const MessageBox = ({
   const displayValue = value || defaultMessage;
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <div className="flex flex-col gap-[8px] w-full">
       {label && (
-        <label className="text-base font-medium leading-[1.5] text-black">
+        <label className="text-[16px] font-medium leading-[1.5] text-black h-[24px]">
           {label}
         </label>
       )}
@@ -26,7 +26,7 @@ export const MessageBox = ({
         placeholder={placeholder}
         readOnly={readOnly}
         rows={rows}
-        className="bg-[#e4f5fe] p-3 rounded-lg text-base font-semibold leading-[1.5] text-[rgba(0,0,0,0.8)] placeholder:text-[rgba(0,0,0,0.25)] w-full resize-none focus:outline-none focus:ring-2 focus:ring-[rgba(102,177,255,0.69)]"
+        className="bg-[#edf1f4] p-[12px] rounded-[8px] text-[16px] font-semibold leading-[1.5] text-[rgba(0,0,0,0.8)] placeholder:text-[rgba(0,0,0,0.4)] w-full resize-none focus:outline-none focus:ring-2 focus:ring-[#004780]"
       />
     </div>
   );

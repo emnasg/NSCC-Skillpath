@@ -27,11 +27,20 @@ export function ProfileCard({
     <div
       className={`flex flex-col gap-[24px] items-start p-[12px] rounded-[12px] ${
         isHandshake
-          ? "bg-[#e2f5fe]"
+          ? "bg-[#edf1f4]"
           : isSkillswap
-          ? "bg-[#f4f1ff] shadow-[0px_0px_0px_2px_rgba(109,74,249,0.45),0px_1px_2px_0px_rgba(0,0,0,0.1),0px_0px_0px_0.5px_rgba(0,0,0,0.15)]"
+          ? "bg-white"
           : ""
       }`}
+      style={
+        isSkillswap
+          ? {
+              background:
+                'linear-gradient(white, white) padding-box, linear-gradient(180deg, rgba(249,116,116,1) 0%, rgba(107,164,250,1) 50%, rgba(237,197,38,1) 100%) border-box',
+              border: '2px solid transparent',
+            }
+          : {}
+      }
     >
       {/* Header with Avatar and Username */}
       <div className="flex gap-[12px] items-center w-full">
@@ -79,8 +88,7 @@ export function ProfileCard({
       <div className="w-full">
         {isHandshake && (
           <Button
-            variant="secondary"
-            className="flex gap-[8px]"
+            className="flex gap-[8px] justify-center"
             onClick={onHandshake}
           >
             <SwatchIcon className="w-[24px] h-[24px]" />
@@ -91,10 +99,10 @@ export function ProfileCard({
         {isSkillswap && (
           <button
             onClick={onSkillSwap}
-            className="flex gap-[8px] items-center justify-center px-[12px] py-[8px] rounded-[8px] bg-white text-black font-bold text-[16px] leading-[1.5] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(102,177,255,0.69)] hover:bg-[#f9f9f9]"
+            className="flex gap-[8px] items-center justify-center px-[12px] py-[8px] rounded-[8px] bg-white text-black font-bold text-[16px] leading-[1.5] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004780] hover:bg-[#f9f9f9]"
             style={{
-              background: 'linear-gradient(white, white) padding-box, linear-gradient(90deg, #004780 0%, #6D4AF9 100%) border-box',
-              border: '1px solid transparent'
+              background: 'linear-gradient(white, white) padding-box, linear-gradient(180deg, rgba(0,71,128, 1) 0%, rgba(249,99,228, 1) 50%, rgba(126,99,249,1) 100%) border-box',
+              border: '2px solid transparent'
             }}
           >
             <SparklesIcon className="w-[24px] h-[24px]" />
