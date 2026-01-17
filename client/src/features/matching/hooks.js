@@ -1,7 +1,17 @@
-/**
- * Matching React Query hooks
- * TODO: Implement matching hooks
- */
+import { useQuery } from '@tanstack/react-query';
+import { matchingApi } from './api.js';
 
-// Placeholder for future implementation
+/**
+ * Hook for getting user recommendations
+ */
+export const useRecommendations = (userId) => {
+  return useQuery({
+    queryKey: ['recommendations', userId],
+    queryFn: async () => {
+      const response = await matchingApi.getRecommendations(userId);
+      return response.data || [];
+    },
+    enabled: !!userId,
+  });
+};
 
