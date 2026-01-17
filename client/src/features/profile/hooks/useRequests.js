@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { handshakesApi } from "../../handshakes/api.js";
+import { profileApi } from "../api.js";
 import { REQUEST_STATUSES } from "../../../components/ui/requestStatus.js";
 import { useAuth } from "../../../auth/useAuth.js";
 import { toast } from "../../../utils/toast.js";
+import { STORAGE_KEYS } from "../../../utils/constants.js";
 
 /**
  * Map backend status to frontend status
@@ -73,12 +75,11 @@ const transformHandshakeToRequest = (handshake) => {
  * Handles fetching and state management for incoming/outgoing requests
  */
 export const useRequests = () => {
-  const { user } = useAuth();
+  const { user, login: setAuth } = useAuth();
   const [incomingRequests, setIncomingRequests] = useState([]);
   const [outgoingRequests, setOutgoingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [completedRequestsXP, setCompletedRequestsXP] = useState(new Set());
 
   /**
    * Fetch both incoming and outgoing requests
@@ -216,7 +217,38 @@ export const useRequests = () => {
       const response = await handshakesApi.confirmSession(requestId);
       if (response.success) {
         updateRequestStatus(requestId, REQUEST_STATUSES.SESSION_COMPLETED);
-        toast.success("Session confirmed! XP awarded.");
+        
+        // Get XP awarded info from response
+        const xpAwarded = response.data?.xpAwarded;
+        
+        // Refresh user profile to get updated XP and handshakesCompleted
+        if (user?.id) {
+          try {
+            const profileResponse = await profileApi.getUserProfile(user.id);
+            if (profileResponse.success && profileResponse.data) {
+              const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+              const updatedUser = { ...user, ...profileResponse.data };
+              setAuth(updatedUser, token);
+            }
+          } catch (profileError) {
+            console.error("Error fetching updated profile:", profileError);
+          }
+        }
+        
+        // Show success message with XP info if available
+        if (xpAwarded) {
+          const senderXp = xpAwarded.sender?.xp || 0;
+          const receiverXp = xpAwarded.receiver?.xp || 0;
+          // Since user is the sender (learner) who confirmed, show their XP
+          if (senderXp > 0) {
+            toast.success(`Session confirmed! You earned ${senderXp} XP.`);
+          } else {
+            toast.success("Session confirmed! XP awarded.");
+          }
+        } else {
+          toast.success("Session confirmed! XP awarded.");
+        }
+        
         // Refetch to get updated data
         await fetchRequests();
       }
@@ -231,13 +263,7 @@ export const useRequests = () => {
    * Track completed sessions for XP
    */
   const handleSessionCompleted = (id, xpPoints) => {
-    if (!completedRequestsXP.has(id)) {
-      const newSet = new Set(completedRequestsXP);
-      newSet.add(id);
-      setCompletedRequestsXP(newSet);
-      return xpPoints;
-    }
-    return 0;
+    return xpPoints;
   };
 
   // Fetch requests on mount and when user changes
@@ -250,7 +276,6 @@ export const useRequests = () => {
     outgoingRequests,
     loading,
     error,
-    completedRequestsXP,
     handleAccept,
     handleDecline,
     handleCancel,
