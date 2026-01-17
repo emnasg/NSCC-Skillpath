@@ -1,11 +1,19 @@
+import { useState } from "react";
 import { Header } from "../../../components/layout/Header.jsx";
 // import { useAuth } from "../../../auth/useAuth.js";
 import { Search } from "../../../components/ui/search.jsx";
 import { MatchingHeader } from "../../../components/ui/MatchingHeader.jsx";
 import { MatchingList } from "../../../components/ui/MatchingList.jsx";
+import { useDebounce } from "../../../utils/useDebounce.js";
 
 export const DashboardPage = () => {
   // const { user } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300); // 300ms delay
+
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+  };
 
   return (
     <div className="min-h-screen">
@@ -21,12 +29,16 @@ export const DashboardPage = () => {
                 Swap skills, level up and get rewarded.
               </p>
             </div>
-            <Search />
+            <Search 
+              placeholder="Search by name, skills, or bio..."
+              value={searchQuery}
+              onChange={handleSearchChange}
+            />
           </div>
 
           <div className="flex flex-col gap-6 p-6 bg-white rounded-xl">
             <MatchingHeader />
-            <MatchingList />
+            <MatchingList searchQuery={debouncedSearchQuery} />
           </div>
         </div>
       </main>

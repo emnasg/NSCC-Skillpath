@@ -7,25 +7,39 @@ export function ProfileCard({
   bio = "bio",
   canTeach = "teach skills",
   wantsToLearn = "learn skills",
+  allSkills = null,
+  allLearningNeeds = null, 
   type = "handshake",
-  // userId = "user-123",
+  userId = null,
   onHandshake = () => {},
   onSkillSwap = () => {},
 }) {
   const isHandshake = type === "handshake";
   const isSkillswap = type === "skillswap";
 
-  // Generate a random seed once per component instance
+  // Generate a consistent seed based on userId or random
   const randomSeed = useMemo(
-    () => Math.random().toString(36).substring(2, 15),
-    []
+    () => userId || Math.random().toString(36).substring(2, 15),
+    [userId]
   );
 
   const avatarUrl = `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${randomSeed}`;
 
+  // Use allSkills if provided
+  const skillsToDisplay = allSkills && Array.isArray(allSkills) 
+    ? allSkills 
+    : [{ name: canTeach, isMatched: false }];
+
+  // Use allLearningNeeds if provided
+  const learningNeedsToDisplay = allLearningNeeds && Array.isArray(allLearningNeeds) && allLearningNeeds.length > 0
+    ? allLearningNeeds
+    : wantsToLearn !== "N/A" && wantsToLearn
+    ? [{ name: wantsToLearn, isMatched: false }]
+    : [];
+
   return (
     <div
-      className={`flex flex-col gap-[24px] items-start p-[12px] rounded-[12px] ${
+      className={`flex flex-col gap-[24px] items-start p-[12px] rounded-[12px] h-full ${
         isHandshake
           ? "bg-[#e2f5fe]"
           : isSkillswap
@@ -51,32 +65,60 @@ export function ProfileCard({
       </p>
 
       {/* Skills Section */}
-      <div className="flex flex-col gap-[12px] w-full">
+      <div className="flex flex-col gap-[12px] w-full flex-1">
         <div className="bg-[rgba(0,0,0,0.15)] h-px w-full" />
 
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-2">
           <p className="text-[16px] font-bold leading-[1.5] text-black">
             Can teach
           </p>
-          <p className="text-[16px] font-medium leading-[1.5] text-[rgba(0,0,0,0.6)]">
-            {canTeach}
-          </p>
+          <div className="flex flex-wrap gap-2">
+            {skillsToDisplay.map((skill, index) => (
+              <span
+                key={skill.id || index}
+                className={`text-[16px] font-medium leading-[1.5] px-2 py-1 rounded ${
+                  skill.isMatched
+                    ? "bg-[#004780] text-white font-bold"
+                    : "bg-[rgba(0,0,0,0.1)] text-[rgba(0,0,0,0.6)]"
+                }`}
+              >
+                {skill.name}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="bg-[rgba(0,0,0,0.15)] h-px w-full" />
 
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-2">
           <p className="text-[16px] font-bold leading-[1.5] text-black">
             Wants to learn
           </p>
-          <p className="text-[16px] font-medium leading-[1.5] text-[rgba(0,0,0,0.6)]">
-            {wantsToLearn}
-          </p>
+          {learningNeedsToDisplay.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {learningNeedsToDisplay.map((skill, index) => (
+                <span
+                  key={skill.id || index}
+                  className={`text-[16px] font-medium leading-[1.5] px-2 py-1 rounded ${
+                    skill.isMatched
+                      ? "bg-[#004780] text-white font-bold"
+                      : "bg-[rgba(0,0,0,0.1)] text-[rgba(0,0,0,0.6)]"
+                  }`}
+                >
+                  {skill.name}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[16px] font-medium leading-[1.5] text-[rgba(0,0,0,0.6)]">
+              N/A
+            </p>
+          )}
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="w-full">
+      <div className="w-full mt-auto">
         {isHandshake && (
           <Button
             variant="secondary"
