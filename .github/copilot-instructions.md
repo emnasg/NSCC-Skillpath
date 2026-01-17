@@ -22,7 +22,7 @@ src/
 
 ### Naming Conventions
 - **Components**: PascalCase (e.g., `DashboardPage`, `Header`)
-- **Files**: Match component names (e.g., `DashboardPage.jsx`)
+- **Files**: Match component names (e.g., `DashboardPage.jsx`), use single quotes.
 - **Hooks**: camelCase with `use` prefix (e.g., `useAuth`)
 - **Utilities**: camelCase (e.g., `calculateScore`)
 

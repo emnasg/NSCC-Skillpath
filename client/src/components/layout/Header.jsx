@@ -7,9 +7,12 @@ import { ActivityBell } from "../ui/activity-bell.jsx";
 import logo from "../../assets/logo.svg";
 import { ROUTES } from "../../utils/constants.js";
 
-export const Header = () => {
+export const Header = ({ userXP = 0, userLevel = 1 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const maxXP = 1000;
+  const currentLevelXP = userXP % maxXP;
 
   return (
     <header>
@@ -21,7 +24,12 @@ export const Header = () => {
           <img src={logo} alt="NSCC SkillPath" className="h-8 w-auto" />
         </div>
         <div className="flex items-center gap-2">
-          <ProgressBar />
+          <ProgressBar
+            currentXP={currentLevelXP}
+            maxXP={maxXP}
+            level={userLevel}
+            showLabel={true}
+          />
           <ActivityBell onClick={() => navigate(ROUTES.ACTIVITY)} />
           {user && (
             <Button
