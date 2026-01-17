@@ -7,11 +7,13 @@ import { ActivityBell } from "../ui/activity-bell.jsx";
 import logo from "../../assets/logo.svg";
 import { ROUTES } from "../../utils/constants.js";
 
-export const Header = ({ userXP = 0, userLevel = 1 }) => {
+export const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const maxXP = 1000;
+  const userXP = user?.xp || 0;
+  const userLevel = Math.floor(userXP / maxXP) || 0;
   const currentLevelXP = userXP % maxXP;
 
   return (

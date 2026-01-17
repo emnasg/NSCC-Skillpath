@@ -27,6 +27,7 @@ export const login = async (loginData) => {
       firstName: true,
       lastName: true,
       bio: true,
+      xp: true,
       handshakesCompleted: true,
       isOnboarded: true,
       password: true, 
