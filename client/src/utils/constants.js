@@ -16,6 +16,8 @@ export const ROUTES = {
   DASHBOARD: "/dashboard",
   PROFILE: "/profile/:userId",
   ACTIVITY: "/activity",
+  ONBOARDING_BIO: "/onboarding/bio",
+  ONBOARDING_SKILLS: "/onboarding/skills",
   NOT_FOUND: "/404",
 };
 

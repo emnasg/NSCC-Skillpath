@@ -1,58 +1,33 @@
 import { useState } from "react";
 import { ProfileCard } from "./profile.jsx";
 import { RequestModal } from "./request-modal.jsx";
+import { useRecommendations } from "../../features/matching/hooks.js";
+import { useAuth } from "../../auth/useAuth.js";
+import { Loader2 } from "lucide-react";
 
-const matchingData = [
-  {
-    id: 1,
-    username: "Alex Chen",
-    bio: "Full-stack developer passionate about learning design",
-    canTeach: "JavaScript, React, Node.js",
-    wantsToLearn: "UI/UX Design, Figma",
-    type: "handshake",
-  },
-  {
-    id: 2,
-    username: "Jordan Smith",
-    bio: "Designer looking to expand technical skills",
-    canTeach: "Graphic Design, Branding, Figma",
-    wantsToLearn: "Frontend Development, CSS",
-    type: "skillswap",
-  },
-  {
-    id: 3,
-    username: "Casey Williams",
-    bio: "Backend specialist interested in web design",
-    canTeach: "Python, PostgreSQL, APIs",
-    wantsToLearn: "Web Design, HTML/CSS",
-    type: "handshake",
-  },
-  {
-    id: 4,
-    username: "Morgan Davis",
-    bio: "Creative coder exploring new tech stacks",
-    canTeach: "TypeScript, Testing, DevOps",
-    wantsToLearn: "Three.js, WebGL",
-    type: "handshake",
-  },
-];
+export const MatchingList = ({ searchQuery = "" }) => {
+  const { user } = useAuth();
+  const { data: recommendations = [], isLoading, error } = useRecommendations(user?.id);
 
-export const MatchingList = () => {
   const [modalState, setModalState] = useState({
     isOpen: false,
     type: "initiate",
     requestType: "handshake",
     userName: "",
     userId: null,
+    skillOffered: null,
+    skillIcanTeach: null,
   });
 
-  const handleOpenModal = (user, requestType, actionType) => {
+  const handleOpenModal = (recommendation, requestType, actionType) => {
     setModalState({
       isOpen: true,
       type: actionType,
       requestType: requestType,
-      userName: user.username,
-      userId: user.id,
+      userName: recommendation.name,
+      userId: recommendation.userId,
+      skillOffered: recommendation.skillOffered,
+      skillIcanTeach: recommendation.skillSwapDetails?.skillIcanTeach || null,
     });
   };
 
@@ -68,21 +43,90 @@ export const MatchingList = () => {
     handleCloseModal();
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-[#004780]" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-red-500">Failed to load recommendations. Please try again.</p>
+      </div>
+    );
+  }
+
+  // Filter recommendations based on search query
+  const filteredRecommendations = recommendations.filter((recommendation) => {
+    if (!searchQuery.trim()) {
+      return true;
+    }
+
+    const query = searchQuery.toLowerCase().trim();
+
+    // Search in user name
+    const nameMatch = recommendation.name?.toLowerCase().includes(query);
+
+    // Search in bio
+    const bioMatch = recommendation.bio?.toLowerCase().includes(query);
+
+    // Search in all skills (can teach)
+    const skillsMatch = recommendation.allSkills?.some((skill) =>
+      skill.name?.toLowerCase().includes(query)
+    );
+
+    // Search in all learning needs (wants to learn)
+    const learningNeedsMatch = recommendation.allLearningNeeds?.some((skill) =>
+      skill.name?.toLowerCase().includes(query)
+    );
+
+    return nameMatch || bioMatch || skillsMatch || learningNeedsMatch;
+  });
+
+  if (recommendations.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-gray-500">No recommendations available at the moment.</p>
+      </div>
+    );
+  }
+
+  if (filteredRecommendations.length === 0 && searchQuery.trim()) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-gray-500">No results found for "{searchQuery}".</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {matchingData.map((user) => (
-          <ProfileCard
-            key={user.id}
-            username={user.username}
-            bio={user.bio}
-            canTeach={user.canTeach}
-            wantsToLearn={user.wantsToLearn}
-            type={user.type}
-            onHandshake={() => handleOpenModal(user, "handshake", "initiate")}
-            onSkillSwap={() => handleOpenModal(user, "skillswap", "initiate")}
-          />
-        ))}
+        {filteredRecommendations.map((recommendation) => {
+          const type = recommendation.isSkillSwap ? "skillswap" : "handshake";
+          const wantsToLearn = recommendation.isSkillSwap
+            ? recommendation.skillSwapDetails?.skillIcanTeach?.name || "N/A"
+            : "N/A";
+
+          return (
+            <ProfileCard
+              key={recommendation.userId}
+              userId={recommendation.userId}
+              username={recommendation.name}
+              bio={recommendation.bio || "No bio available"}
+              canTeach={recommendation.skillOffered.name}
+              allSkills={recommendation.allSkills || null}
+              allLearningNeeds={recommendation.allLearningNeeds || null} 
+              wantsToLearn={wantsToLearn} 
+              type={type}
+              onHandshake={() => handleOpenModal(recommendation, "handshake", "initiate")}
+              onSkillSwap={() => handleOpenModal(recommendation, "skillswap", "initiate")}
+            />
+          );
+        })}
       </div>
 
       <RequestModal
@@ -94,8 +138,8 @@ export const MatchingList = () => {
         userName={modalState.userName}
         matchData={{
           senderName: "You",
-          learningSkills: ["React", "Design"],
-          offeringSkills: ["Python", "Backend"],
+          learningSkills: modalState.skillOffered ? [modalState.skillOffered.name] : [],
+          offeringSkills: modalState.skillIcanTeach ? [modalState.skillIcanTeach.name] : [],
         }}
       />
     </>

@@ -512,6 +512,7 @@ export const getRecommendations = async (userId) => {
           firstName: true,
           lastName: true,
           username: true,
+          bio: true,
           createdAt: true,
         },
       },
@@ -527,8 +528,8 @@ export const getRecommendations = async (userId) => {
     },
   });
 
-  // Group by user to handle multiple matching skills
-  // Map: userId -> { user, skills }
+  // Group by user to get unique recommended users
+  // Map: userId -> { user, matchingSkills }
   const userMap = new Map();
 
   for (const userSkill of recommendedUserSkills) {
@@ -536,21 +537,68 @@ export const getRecommendations = async (userId) => {
     if (!userMap.has(recUserId)) {
       userMap.set(recUserId, {
         user: userSkill.user,
-        skills: [],
+        matchingSkills: [],
       });
     }
-    userMap.get(recUserId).skills.push({
+    userMap.get(recUserId).matchingSkills.push({
       id: userSkill.skill.id,
       name: userSkill.skill.name,
     });
   }
 
-  // For each recommended user, check for skill swap
+  // For each recommended user, get ALL their strengths and mark matching ones
   const recommendations = [];
 
   for (const [recUserId, userData] of userMap.entries()) {
-    // Pick the first matching skill (or could prioritize based on some logic)
-    const skillOffered = userData.skills[0];
+    // Get ALL skills the recommended user can teach (all their strengths)
+    const allUserStrengths = await prisma.userSkill.findMany({
+      where: {
+        userId: recUserId,
+        type: 'STRENGTH',
+        deletedAt: null,
+      },
+      include: {
+        skill: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    // Map all skills and mark which ones match the current user's learning needs
+    const allSkills = allUserStrengths.map((userSkill) => ({
+      id: userSkill.skill.id,
+      name: userSkill.skill.name,
+      isMatched: learningNeedSkillIds.includes(userSkill.skill.id), // This skill matches current user's learning need
+    }));
+
+    const primarySkillOffered = allSkills.find((skill) => skill.isMatched) || allSkills[0];
+
+    // Get ALL learning needs of the recommended user
+    const allUserLearningNeeds = await prisma.userSkill.findMany({
+      where: {
+        userId: recUserId,
+        type: 'LEARNING_NEED',
+        deletedAt: null,
+      },
+      include: {
+        skill: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    // Map all learning needs and mark which ones match the current user's strengths (for skill swap highlighting)
+    const allLearningNeeds = allUserLearningNeeds.map((userSkill) => ({
+      id: userSkill.skill.id,
+      name: userSkill.skill.name,
+      isMatched: strengthSkillIds.includes(userSkill.skill.id), // This learning need matches current user's strength (skill swap)
+    }));
 
     // Check if this is a skill swap
     // Find if the recommended user has LEARNING_NEED in any of current user's strengths
@@ -578,10 +626,13 @@ export const getRecommendations = async (userId) => {
       name: userData.user.firstName && userData.user.lastName
         ? `${userData.user.firstName} ${userData.user.lastName}`
         : userData.user.username,
+      bio: userData.user.bio || '',
       skillOffered: {
-        id: skillOffered.id,
-        name: skillOffered.name,
+        id: primarySkillOffered.id,
+        name: primarySkillOffered.name,
       },
+      allSkills: allSkills,
+      allLearningNeeds: allLearningNeeds,
       isSkillSwap,
       createdAt: userData.user.createdAt,
     };

@@ -1,7 +1,16 @@
-/**
- * Skills React Query hooks
- * TODO: Implement skills hooks
- */
+import { useQuery } from '@tanstack/react-query';
+import { skillsApi } from './api.js';
 
-// Placeholder for future implementation
+/**
+ * Hook for getting all available skills
+ */
+export const useSkills = () => {
+  return useQuery({
+    queryKey: ['skills'],
+    queryFn: async () => {
+      const response = await skillsApi.getSkills();
+      return response.data || [];
+    },
+  });
+};
 

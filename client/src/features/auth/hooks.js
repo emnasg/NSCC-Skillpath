@@ -19,7 +19,15 @@ export const useLogin = () => {
         const { user, token } = response.data;
         setAuth(user, token);
         toast.success('Login successful!');
-        navigate(ROUTES.DASHBOARD);
+        
+        // Check if user is onboarded
+        if (!user.username || !user.bio) {
+          navigate(ROUTES.ONBOARDING_BIO);
+        } else if (!user.isOnboarded) {
+          navigate(ROUTES.ONBOARDING_SKILLS);
+        } else {
+          navigate(ROUTES.DASHBOARD);
+        }
       } else {
         toast.error(response.message || 'Login failed');
       }
