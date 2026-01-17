@@ -9,9 +9,11 @@ export const ActionSection = ({
   delivery,
   onAccept,
   onDecline,
+  onCancel,
   onMarkDone,
   onConfirm,
   requestId,
+  otherUserName = "the other user",
 }) => {
   const isIncoming = delivery === "incoming";
   const isOutgoing = delivery === "outgoing";
@@ -22,6 +24,10 @@ export const ActionSection = ({
 
   const handleDecline = () => {
     if (onDecline) onDecline(requestId);
+  };
+
+  const handleCancel = () => {
+    if (onCancel) onCancel(requestId);
   };
 
   const handleMarkDone = () => {
@@ -48,6 +54,14 @@ export const ActionSection = ({
     );
   };
 
+  const renderCancelAction = () => {
+    return (
+      <span className="font-bold text-[16px] text-black leading-[1.5]">
+        Cancel
+      </span>
+    );
+  };
+
   const renderMarkDoneAction = () => {
     return (
       <span className="font-bold text-[16px] text-black leading-[1.5]">
@@ -68,7 +82,7 @@ export const ActionSection = ({
   const renderWaitingStatus = () => {
     return (
       <span className="font-bold text-[16px] text-[rgba(0,0,0,0.35)] leading-[1.5]">
-        Waiting for Confirmation from Trish
+        Waiting for Confirmation
       </span>
     );
   };
@@ -101,9 +115,12 @@ export const ActionSection = ({
       )}
 
       {status === REQUEST_STATUSES.PENDING && isOutgoing && (
-        <span className="font-bold text-[16px] text-[rgba(0,0,0,0.6)] leading-[1.5]">
-          Pending
-        </span>
+        <button
+          onClick={handleCancel}
+          className="flex gap-[8px] items-center justify-center hover:opacity-80 transition-opacity"
+        >
+          {renderCancelAction()}
+        </button>
       )}
 
       {status === REQUEST_STATUSES.ACCEPTED_MARK_AS_DONE && isIncoming && (
@@ -116,6 +133,7 @@ export const ActionSection = ({
       )}
 
       {status === REQUEST_STATUSES.ACCEPTED_AWAITING_CONFIRMATION &&
+        isIncoming &&
         renderWaitingStatus()}
 
       {status === REQUEST_STATUSES.ACCEPTED_CONFIRM_SESSION && isOutgoing && (

@@ -23,6 +23,7 @@ export const SkillswapRequest = ({
   message = "Request Message",
   onAccept,
   onDecline,
+  onCancel,
   onMarkDone,
   onConfirm,
   onSessionCompleted,
@@ -101,8 +102,10 @@ export const SkillswapRequest = ({
             status={requestStatus}
             delivery={delivery}
             requestId={requestId}
+            otherUserName={otherUser.name}
             onAccept={onAccept}
             onDecline={() => setIsDeclineModalOpen(true)}
+            onCancel={onCancel}
             onMarkDone={onMarkDone}
             onConfirm={onConfirm}
           />
@@ -114,6 +117,7 @@ export const SkillswapRequest = ({
           status={requestStatus}
           delivery={delivery}
           requestId={requestId}
+          otherUserName={otherUser.name}
         />
       )}
 

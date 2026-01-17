@@ -5,9 +5,7 @@ import { Tabs } from "../../../components/ui/tabs.jsx";
 import { SkillswapRequest } from "../../../components/ui/skillswap-request.jsx";
 import { REQUEST_STATUSES } from "../../../components/ui/requestStatus.js";
 import { useRequests } from "../hooks/useRequests.js";
-
-// Demo data - TO BE REMOVED when backend is ready
-// const demoHandshakes = [];
+import { Loader2 } from "lucide-react";
 
 export const ActivityPage = () => {
   const [activeTab, setActiveTab] = useState(0);
@@ -18,8 +16,11 @@ export const ActivityPage = () => {
   const {
     incomingRequests,
     outgoingRequests,
+    loading,
+    error,
     handleAccept,
     handleDecline,
+    handleCancel,
     handleMarkDone,
     handleConfirm,
     handleSessionCompleted,
@@ -65,7 +66,19 @@ export const ActivityPage = () => {
   const tabs = [
     {
       label: "Sent Request",
-      content: (
+      content: loading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-[#004780]" />
+        </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">{error}</p>
+        </div>
+      ) : filteredOutgoing.length === 0 ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-gray-500">No sent requests found.</p>
+        </div>
+      ) : (
         <div className="flex flex-col gap-4">
           {filteredOutgoing.map((request) => (
             <SkillswapRequest
@@ -78,6 +91,7 @@ export const ActivityPage = () => {
               message={request.message}
               onAccept={handleAccept}
               onDecline={handleDecline}
+              onCancel={handleCancel}
               onMarkDone={handleMarkDone}
               onConfirm={handleConfirm}
               onSessionCompleted={handleSessionCompleted}
@@ -88,7 +102,19 @@ export const ActivityPage = () => {
     },
     {
       label: "Received Request",
-      content: (
+      content: loading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-[#004780]" />
+        </div>
+      ) : error ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-red-500">{error}</p>
+        </div>
+      ) : filteredIncoming.length === 0 ? (
+        <div className="flex items-center justify-center py-12">
+          <p className="text-gray-500">No received requests found.</p>
+        </div>
+      ) : (
         <div className="flex flex-col gap-4">
           {filteredIncoming.map((request) => (
             <SkillswapRequest

@@ -1,12 +1,79 @@
 import { useState, useEffect } from "react";
-import { profileApi } from "../api.js";
+import { handshakesApi } from "../../handshakes/api.js";
 import { REQUEST_STATUSES } from "../../../components/ui/requestStatus.js";
+import { useAuth } from "../../../auth/useAuth.js";
+import { toast } from "../../../utils/toast.js";
+
+/**
+ * Map backend status to frontend status
+ * @param {string} backendStatus - Backend status (PENDING, ACCEPTED, etc.)
+ * @param {string} direction - Direction (sent or received)
+ * @returns {string} Frontend status
+ */
+const mapBackendStatusToFrontend = (backendStatus, direction) => {
+  const isReceived = direction === "received";
+  const isSent = direction === "sent";
+
+  switch (backendStatus) {
+    case "PENDING":
+      return REQUEST_STATUSES.PENDING;
+    case "ACCEPTED":
+      // If received, receiver can mark as done
+      // If sent, sender sees it as accepted (but should show confirm session when helper marks done)
+      return isReceived
+        ? REQUEST_STATUSES.ACCEPTED_MARK_AS_DONE
+        : REQUEST_STATUSES.ACCEPTED_CONFIRM_SESSION;
+    case "AWAITING_LEARNER_CONFIRMATION":
+      // Helper marked as done, waiting for learner to confirm
+      // When sent (outgoing), learner can confirm - use AWAITING_CONFIRMATION to show enabled button
+      // When received (incoming), helper is waiting - use AWAITING_CONFIRMATION to show waiting text
+      return REQUEST_STATUSES.ACCEPTED_AWAITING_CONFIRMATION;
+    case "COMPLETED":
+      return REQUEST_STATUSES.SESSION_COMPLETED;
+    case "DECLINED":
+      return REQUEST_STATUSES.DECLINED;
+    case "CANCELLED":
+      // Treat cancelled as declined for UI
+      return REQUEST_STATUSES.DECLINED;
+    default:
+      return REQUEST_STATUSES.PENDING;
+  }
+};
+
+/**
+ * Transform backend handshake data to frontend request format
+ * @param {Object} handshake - Backend handshake object
+ * @returns {Object} Frontend request object
+ */
+const transformHandshakeToRequest = (handshake) => {
+  const frontendStatus = mapBackendStatusToFrontend(
+    handshake.status,
+    handshake.direction
+  );
+  const delivery = handshake.direction === "sent" ? "outgoing" : "incoming";
+  const type = handshake.isSkillSwap ? "skillswap" : "handshake";
+
+  return {
+    id: handshake.id,
+    type,
+    delivery,
+    requestStatus: frontendStatus,
+    requestId: handshake.id,
+    otherUser: handshake.otherUser,
+    message: handshake.message,
+    status: frontendStatus,
+    createdAt: handshake.createdAt,
+    acceptedAt: handshake.acceptedAt,
+    completedAt: handshake.completedAt,
+  };
+};
 
 /**
  * Custom hook for managing requests data
  * Handles fetching and state management for incoming/outgoing requests
  */
 export const useRequests = () => {
+  const { user } = useAuth();
   const [incomingRequests, setIncomingRequests] = useState([]);
   const [outgoingRequests, setOutgoingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,18 +84,36 @@ export const useRequests = () => {
    * Fetch both incoming and outgoing requests
    */
   const fetchRequests = async () => {
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
-      const [incoming, outgoing] = await Promise.all([
-        profileApi.getIncomingRequests(),
-        profileApi.getOutgoingRequests(),
-      ]);
-      setIncomingRequests(incoming);
-      setOutgoingRequests(outgoing);
+
+      const response = await handshakesApi.getUserHandshakes(user.id);
+      
+      if (response.success && response.data) {
+        const handshakes = response.data;
+        
+        // Transform and separate by direction
+        const transformed = handshakes.map(transformHandshakeToRequest);
+        
+        const incoming = transformed.filter((req) => req.delivery === "incoming");
+        const outgoing = transformed.filter((req) => req.delivery === "outgoing");
+
+        setIncomingRequests(incoming);
+        setOutgoingRequests(outgoing);
+      } else {
+        setIncomingRequests([]);
+        setOutgoingRequests([]);
+      }
     } catch (err) {
       setError(err.message || "Failed to fetch requests");
       console.error("Error fetching requests:", err);
+      toast.error(err.response?.data?.message || "Failed to load handshakes");
     } finally {
       setLoading(false);
     }
@@ -39,9 +124,9 @@ export const useRequests = () => {
    */
   const updateRequestStatus = (id, status) => {
     const updateInList = (list) =>
-      list.map((req) => (req.id === id ? { ...req, status } : req));
-    setIncomingRequests(updateInList(incomingRequests));
-    setOutgoingRequests(updateInList(outgoingRequests));
+      list.map((req) => (req.id === id ? { ...req, status, requestStatus: status } : req));
+    setIncomingRequests((prev) => updateInList(prev));
+    setOutgoingRequests((prev) => updateInList(prev));
   };
 
   /**
@@ -49,10 +134,17 @@ export const useRequests = () => {
    */
   const handleAccept = async (requestId) => {
     try {
-      await profileApi.acceptRequest(requestId);
-      updateRequestStatus(requestId, REQUEST_STATUSES.ACCEPTED_MARK_AS_DONE);
+      const response = await handshakesApi.acceptHandshake(requestId);
+      if (response.success) {
+        updateRequestStatus(requestId, REQUEST_STATUSES.ACCEPTED_MARK_AS_DONE);
+        toast.success("Handshake accepted successfully!");
+        // Refetch to get updated data
+        await fetchRequests();
+      }
     } catch (err) {
-      setError(err.message || "Failed to accept request");
+      const errorMessage = err.response?.data?.message || "Failed to accept request";
+      setError(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
@@ -61,10 +153,36 @@ export const useRequests = () => {
    */
   const handleDecline = async (requestId, message) => {
     try {
-      await profileApi.declineRequest(requestId, message);
-      updateRequestStatus(requestId, REQUEST_STATUSES.DECLINED);
+      const response = await handshakesApi.declineHandshake(requestId);
+      if (response.success) {
+        updateRequestStatus(requestId, REQUEST_STATUSES.DECLINED);
+        toast.success("Handshake declined");
+        // Refetch to get updated data
+        await fetchRequests();
+      }
     } catch (err) {
-      setError(err.message || "Failed to decline request");
+      const errorMessage = err.response?.data?.message || "Failed to decline request";
+      setError(errorMessage);
+      toast.error(errorMessage);
+    }
+  };
+
+  /**
+   * Handle cancel request (for outgoing pending requests)
+   */
+  const handleCancel = async (requestId) => {
+    try {
+      const response = await handshakesApi.cancelHandshake(requestId);
+      if (response.success) {
+        updateRequestStatus(requestId, REQUEST_STATUSES.DECLINED);
+        toast.success("Handshake cancelled");
+        // Refetch to get updated data
+        await fetchRequests();
+      }
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || "Failed to cancel request";
+      setError(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
@@ -73,13 +191,20 @@ export const useRequests = () => {
    */
   const handleMarkDone = async (requestId) => {
     try {
-      await profileApi.markSessionAsDone(requestId);
-      updateRequestStatus(
-        requestId,
-        REQUEST_STATUSES.ACCEPTED_AWAITING_CONFIRMATION
-      );
+      const response = await handshakesApi.markSessionDone(requestId);
+      if (response.success) {
+        updateRequestStatus(
+          requestId,
+          REQUEST_STATUSES.ACCEPTED_AWAITING_CONFIRMATION
+        );
+        toast.success("Session marked as done!");
+        // Refetch to get updated data
+        await fetchRequests();
+      }
     } catch (err) {
-      setError(err.message || "Failed to mark session as done");
+      const errorMessage = err.response?.data?.message || "Failed to mark session as done";
+      setError(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
@@ -88,10 +213,17 @@ export const useRequests = () => {
    */
   const handleConfirm = async (requestId) => {
     try {
-      await profileApi.confirmSession(requestId);
-      updateRequestStatus(requestId, REQUEST_STATUSES.SESSION_COMPLETED);
+      const response = await handshakesApi.confirmSession(requestId);
+      if (response.success) {
+        updateRequestStatus(requestId, REQUEST_STATUSES.SESSION_COMPLETED);
+        toast.success("Session confirmed! XP awarded.");
+        // Refetch to get updated data
+        await fetchRequests();
+      }
     } catch (err) {
-      setError(err.message || "Failed to confirm session");
+      const errorMessage = err.response?.data?.message || "Failed to confirm session";
+      setError(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
@@ -108,10 +240,10 @@ export const useRequests = () => {
     return 0;
   };
 
-  // Fetch requests on mount
+  // Fetch requests on mount and when user changes
   useEffect(() => {
     fetchRequests();
-  }, []);
+  }, [user?.id]);
 
   return {
     incomingRequests,
@@ -121,6 +253,7 @@ export const useRequests = () => {
     completedRequestsXP,
     handleAccept,
     handleDecline,
+    handleCancel,
     handleMarkDone,
     handleConfirm,
     handleSessionCompleted,
