@@ -26,6 +26,11 @@ export const Header = () => {
           <img src={logo} alt="NSCC SkillPath" className="h-8 w-auto" />
         </div>
         <div className="flex items-center gap-2">
+          {user && (
+            <span className="text-md text-muted-foreground font-bold">
+              {user.firstName || user.lastname}
+            </span>
+          )}
           <ProgressBar
             currentXP={currentLevelXP}
             maxXP={maxXP}
