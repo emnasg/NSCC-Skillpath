@@ -8,7 +8,7 @@ export function ProfileCard({
   canTeach = "teach skills",
   wantsToLearn = "learn skills",
   allSkills = null,
-  allLearningNeeds = null, 
+  allLearningNeeds = null,
   type = "handshake",
   userId = null,
   onHandshake = () => {},
@@ -26,8 +26,8 @@ export function ProfileCard({
   const avatarUrl = `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${randomSeed}`;
 
   // Use allSkills if provided
-  const skillsToDisplay = allSkills && Array.isArray(allSkills) 
-    ? allSkills 
+  const skillsToDisplay = allSkills && Array.isArray(allSkills)
+    ? allSkills
     : [{ name: canTeach, isMatched: false }];
 
   // Use allLearningNeeds if provided
@@ -39,13 +39,18 @@ export function ProfileCard({
 
   return (
     <div
-      className={`flex flex-col gap-[24px] items-start p-[12px] rounded-[12px] h-full ${
-        isHandshake
-          ? "bg-[#e2f5fe]"
-          : isSkillswap
-          ? "bg-[#f4f1ff] shadow-[0px_0px_0px_2px_rgba(109,74,249,0.45),0px_1px_2px_0px_rgba(0,0,0,0.1),0px_0px_0px_0.5px_rgba(0,0,0,0.15)]"
-          : ""
+      className={`flex flex-col gap-[24px] items-start p-[12px] rounded-[12px] ${
+        isHandshake ? "bg-[#edf1f4]" : isSkillswap ? "bg-white" : ""
       }`}
+      style={
+        isSkillswap
+          ? {
+              background:
+                "linear-gradient(white, white) padding-box, linear-gradient(180deg, rgba(249,116,116,1) 0%, rgba(107,164,250,1) 50%, rgba(237,197,38,1) 100%) border-box",
+              border: "2px solid transparent",
+            }
+          : {}
+      }
     >
       {/* Header with Avatar and Username */}
       <div className="flex gap-[12px] items-center w-full">
@@ -76,10 +81,10 @@ export function ProfileCard({
             {skillsToDisplay.map((skill, index) => (
               <span
                 key={skill.id || index}
-                className={`text-[16px] font-medium leading-[1.5] px-2 py-1 rounded ${
+                className={`text-[14px] font-bold leading-[1.5] px-2 py-1 rounded ${
                   skill.isMatched
-                    ? "bg-[#004780] text-white font-bold"
-                    : "bg-[rgba(0,0,0,0.1)] text-[rgba(0,0,0,0.6)]"
+                    ? "bg-[#b5e5fd] text-[#004780] font-bold"
+                    : "bg-[rgba(0,0,0,0.1)] text-[rgba(0,0,0,0.8)]"
                 }`}
               >
                 {skill.name}
@@ -99,10 +104,10 @@ export function ProfileCard({
               {learningNeedsToDisplay.map((skill, index) => (
                 <span
                   key={skill.id || index}
-                  className={`text-[16px] font-medium leading-[1.5] px-2 py-1 rounded ${
+                  className={`text-[14px] font-bold leading-[1.5] px-2 py-1 rounded ${
                     skill.isMatched
-                      ? "bg-[#004780] text-white font-bold"
-                      : "bg-[rgba(0,0,0,0.1)] text-[rgba(0,0,0,0.6)]"
+                      ? "bg-[#b5e5fd] text-[#004780] font-bold"
+                      : "bg-[rgba(0,0,0,0.1)] text-[rgba(0,0,0,0.8)]"
                   }`}
                 >
                   {skill.name}
@@ -121,7 +126,7 @@ export function ProfileCard({
       <div className="w-full mt-auto">
         {isHandshake && (
           <Button
-            variant="secondary"
+            variant="default"
             className="flex gap-[8px]"
             onClick={onHandshake}
           >
@@ -133,10 +138,11 @@ export function ProfileCard({
         {isSkillswap && (
           <button
             onClick={onSkillSwap}
-            className="flex gap-[8px] items-center justify-center px-[12px] py-[8px] rounded-[8px] bg-white text-black font-bold text-[16px] leading-[1.5] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(102,177,255,0.69)] hover:bg-[#f9f9f9]"
+            className="flex gap-[8px] items-center justify-center px-[12px] py-[8px] rounded-[8px] bg-white text-black font-bold text-[16px] leading-[1.5] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004780] hover:bg-[#f9f9f9]"
             style={{
-              background: 'linear-gradient(white, white) padding-box, linear-gradient(90deg, #004780 0%, #6D4AF9 100%) border-box',
-              border: '1px solid transparent'
+              background:
+                "linear-gradient(white, white) padding-box, linear-gradient(90deg, rgba(0,71,128, 1) 0%, rgba(249,99,228, 1) 50%, rgba(126,99,249,1) 100%) border-box",
+              border: "2px solid transparent",
             }}
           >
             <SparklesIcon className="w-[24px] h-[24px]" />
