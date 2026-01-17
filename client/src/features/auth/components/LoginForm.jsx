@@ -1,11 +1,12 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema } from '../../../utils/validators.js';
-import { Button } from '../../../components/ui/button.jsx';
-import { Input } from '../../../components/ui/input.jsx';
-import { Label } from '../../../components/ui/label.jsx';
-import { useLogin } from '../hooks.js';
-import { Loader2 } from 'lucide-react';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema } from "../../../utils/validators.js";
+import { Button } from "../../../components/ui/button.jsx";
+import { Input } from "../../../components/ui/input.jsx";
+import { Label } from "../../../components/ui/label.jsx";
+import { useLogin } from "../hooks.js";
+import { Loader2 } from "lucide-react";
+import logo from "../../../assets/logo.svg";
 
 export const LoginForm = () => {
   const {
@@ -23,57 +24,67 @@ export const LoginForm = () => {
   };
 
   return (
-    <div className="w-full max-w-md bg-white p-8">
-      <h2 className="text-4xl font-bold text-black mb-8">Sign In</h2>
-      
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="username" className="text-base font-medium text-black">
+    <div className="w-full max-w-md">
+      <header className="flex flex-col gap-[16px] items-start">
+        <img src={logo} alt="NSCC SkillPath" className="h-[24px]" />
+        <h1 className="text-[40px] font-black tracking-[-1px] leading-[1.18] text-black">
+          Sign In
+        </h1>
+      </header>
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-[24px] mt-[48px]"
+      >
+        <div className="space-y-[8px]">
+          <Label
+            htmlFor="username"
+            className="text-[16px] font-medium text-black block"
+          >
             Email
           </Label>
           <Input
             id="username"
             type="text"
             placeholder=""
-            {...register('username')}
+            {...register("username")}
             disabled={isPending}
-            className="w-full h-12 rounded-lg border-gray-300 bg-gray-100 focus:bg-white focus:border-[#004780]"
+            className="w-full h-[40px] rounded-[8px]"
           />
           {errors.username && (
             <p className="text-sm text-red-500">{errors.username.message}</p>
           )}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="password" className="text-base font-medium text-black">
+        <div className="space-y-[8px]">
+          <Label
+            htmlFor="password"
+            className="text-[16px] font-medium text-black block"
+          >
             Password
           </Label>
           <Input
             id="password"
             type="password"
             placeholder=""
-            {...register('password')}
+            {...register("password")}
             disabled={isPending}
-            className="w-full h-12 rounded-lg border-gray-300 bg-gray-100 focus:bg-white focus:border-[#004780]"
+            className="w-full h-[40px] rounded-[8px]"
           />
           {errors.password && (
             <p className="text-sm text-red-500">{errors.password.message}</p>
           )}
         </div>
 
-        <div className="flex justify-start">
-          <Button
-            type="submit"
-            className="bg-[#004780] text-white hover:bg-[#023660]"
-            disabled={isPending}
-          >
+        <div className="flex justify-start pt-0">
+          <Button type="submit" disabled={isPending}>
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Signing in...
               </>
             ) : (
-              'Sign in'
+              "Sign in"
             )}
           </Button>
         </div>
@@ -81,4 +92,3 @@ export const LoginForm = () => {
     </div>
   );
 };
-

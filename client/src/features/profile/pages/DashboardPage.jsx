@@ -18,7 +18,7 @@ export const DashboardPage = () => {
   return (
     <div className="min-h-screen">
       <Header />
-      <main className="container mx-auto px-8 py-8 bg-[#e4f5fe]">
+      <main className="container mx-auto px-8 py-8 bg-[#edf1f4]">
         <div className="space-y-6">
           <div className="flex items-start gap-6 relative">
             <div className="flex flex-col items-start gap-2 relative flex-1 grow-1">
@@ -29,7 +29,7 @@ export const DashboardPage = () => {
                 Swap skills, level up and get rewarded.
               </p>
             </div>
-            <Search 
+            <Search
               placeholder="Search by name, skills, or bio..."
               value={searchQuery}
               onChange={handleSearchChange}
