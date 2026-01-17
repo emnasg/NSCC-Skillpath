@@ -108,69 +108,106 @@ async function main() {
   logger.info('Seeding users...');
 
   const usersData = [
+    // First user: Josh Johnston - Main demo user
     {
-      email: 'alice.johnson@nscc.ca',
-      username: 'alicej',
+      email: 'josh.johnston@nscc.ca',
+      username: 'joshjohnston',
       password: 'Password123!',
-      firstName: 'Alice',
-      lastName: 'Johnson',
-      bio: 'Frontend developer passionate about React and modern web technologies. Love building user-friendly interfaces!',
+      firstName: 'Josh',
+      lastName: 'Johnston',
+      bio: 'Full-stack developer passionate about React, Node.js, and modern web technologies. Love building scalable applications and sharing knowledge with others!',
+    },
+    // Second user: Kushal Soni
+    {
+      email: 'kushal.soni@nscc.ca',
+      username: 'kushalsoni',
+      password: 'Password123!',
+      firstName: 'Kushal',
+      lastName: 'Soni',
+      bio: 'Software engineer specializing in TypeScript, Express.js, and database design. Always eager to learn new frameworks and mentor others.',
+    },
+    // Third user: Emmanuel Asiegbu - For onboarding demo (no bio, no skills)
+    // Note: username is required by schema, but bio will be empty and no skills for onboarding demo
+    {
+      email: 'emmanuel.asiegbu@nscc.ca',
+      username: 'emmanuela', // Required by schema, but user will complete onboarding
+      password: 'Password123!',
+      firstName: 'Emmanuel',
+      lastName: 'Asiegbu',
+      bio: '', // Empty bio for onboarding demo
+    },
+    // User 4-12: Additional users with both technical and non-technical skills
+    {
+      email: 'sarah.chen@nscc.ca',
+      username: 'sarahchen',
+      password: 'Password123!',
+      firstName: 'Sarah',
+      lastName: 'Chen',
+      bio: 'UI/UX designer with expertise in Figma and Adobe XD. Strong communication and project management skills. Looking to learn React and frontend development.',
     },
     {
-      email: 'bob.smith@nscc.ca',
-      username: 'bobsmith',
+      email: 'michael.rodriguez@nscc.ca',
+      username: 'michaelr',
       password: 'Password123!',
-      firstName: 'Bob',
-      lastName: 'Smith',
-      bio: 'Backend engineer specializing in Python and Node.js. Always eager to learn new technologies and share knowledge.',
+      firstName: 'Michael',
+      lastName: 'Rodriguez',
+      bio: 'Backend engineer specializing in Python, SQL, and REST APIs. Excellent problem-solving and mentoring abilities. Want to learn React and TypeScript.',
     },
     {
-      email: 'charlie.brown@nscc.ca',
-      username: 'charlieb',
+      email: 'priya.patel@nscc.ca',
+      username: 'priyap',
       password: 'Password123!',
-      firstName: 'Charlie',
-      lastName: 'Brown',
-      bio: 'UI/UX designer with a passion for creating beautiful and functional designs. Looking to expand my technical skills.',
+      firstName: 'Priya',
+      lastName: 'Patel',
+      bio: 'Data scientist with Python, Machine Learning, and Data Analysis expertise. Strong technical writing skills. Interested in learning web development.',
     },
     {
-      email: 'diana.prince@nscc.ca',
-      username: 'dianap',
+      email: 'david.kim@nscc.ca',
+      username: 'davidkim',
       password: 'Password123!',
-      firstName: 'Diana',
-      lastName: 'Prince',
-      bio: 'Full-stack developer experienced in TypeScript and Node.js. Interested in learning more about databases and data management.',
+      firstName: 'David',
+      lastName: 'Kim',
+      bio: 'DevOps engineer with Git, Docker, and AWS experience. Great at team leadership and time management. Eager to learn frontend frameworks.',
     },
     {
-      email: 'emma.watson@nscc.ca',
-      username: 'emmaw',
+      email: 'lisa.anderson@nscc.ca',
+      username: 'lisaanderson',
       password: 'Password123!',
-      firstName: 'Emma',
-      lastName: 'Watson',
-      bio: 'Database expert with deep knowledge of SQL, MySQL, and PostgreSQL. Excited to learn frontend frameworks.',
+      firstName: 'Lisa',
+      lastName: 'Anderson',
+      bio: 'Full-stack developer experienced in JavaScript, React, and Node.js. Strong public speaking and communication skills. Want to learn Python and data science.',
     },
     {
-      email: 'frank.miller@nscc.ca',
-      username: 'frankm',
+      email: 'james.wilson@nscc.ca',
+      username: 'jameswilson',
       password: 'Password123!',
-      firstName: 'Frank',
-      lastName: 'Miller',
-      bio: 'Frontend expert specializing in React, Vue.js, and Angular. Looking to expand backend knowledge.',
+      firstName: 'James',
+      lastName: 'Wilson',
+      bio: 'Mobile developer specializing in React Native and Flutter. Excellent problem-solving abilities. Looking to expand backend and database knowledge.',
     },
     {
-      email: 'grace.hopper@nscc.ca',
-      username: 'graceh',
+      email: 'maria.garcia@nscc.ca',
+      username: 'mariag',
       password: 'Password123!',
-      firstName: 'Grace',
-      lastName: 'Hopper',
-      bio: 'DevOps engineer with expertise in Git, Docker, and CI/CD pipelines. Eager to learn frontend development.',
+      firstName: 'Maria',
+      lastName: 'Garcia',
+      bio: 'Database administrator with deep knowledge of MySQL, PostgreSQL, and MongoDB. Strong mentoring and project management skills. Want to learn frontend development.',
     },
     {
-      email: 'henry.ford@nscc.ca',
-      username: 'henryf',
+      email: 'robert.taylor@nscc.ca',
+      username: 'robertt',
       password: 'Password123!',
-      firstName: 'Henry',
-      lastName: 'Ford',
-      bio: 'Data scientist passionate about Python, machine learning, and data analysis. Excited to learn web development.',
+      firstName: 'Robert',
+      lastName: 'Taylor',
+      bio: 'Cybersecurity expert with system design and algorithms expertise. Great communication and technical writing skills. Interested in learning web frameworks.',
+    },
+    {
+      email: 'jennifer.lee@nscc.ca',
+      username: 'jenniferl',
+      password: 'Password123!',
+      firstName: 'Jennifer',
+      lastName: 'Lee',
+      bio: 'Frontend developer passionate about Vue.js, Angular, and Tailwind CSS. Strong UI/UX design skills. Looking to learn backend development and databases.',
     },
   ];
 
@@ -204,53 +241,77 @@ async function main() {
   // Define user skills configuration
   // Format: { strengths: [skillNames], learningNeeds: [skillNames] }
   const userSkillsConfig = [
-    // Alice - Frontend expert, wants backend skills
+    // Josh Johnston (user 0) - Main demo user - Full-stack with both technical and non-technical skills
     {
-      userIndex: 0, // alice.johnson@nscc.ca
-      strengths: ['JavaScript', 'React', 'Git'],
-      learningNeeds: ['SQL', 'Python', 'Node.js'],
+      userIndex: 0,
+      strengths: ['JavaScript', 'React', 'Node.js', 'Communication', 'Problem Solving'],
+      learningNeeds: ['Python', 'SQL', 'Machine Learning', 'Public Speaking'],
     },
-    // Bob - Backend expert, wants frontend skills (SKILL SWAP with Alice!)
+    // Kushal Soni (user 1) - Backend expert with soft skills
     {
-      userIndex: 1, // bob.smith@nscc.ca
-      strengths: ['Python', 'SQL', 'Node.js'],
-      learningNeeds: ['React', 'JavaScript', 'UI Design'],
+      userIndex: 1,
+      strengths: ['TypeScript', 'Express.js', 'SQL', 'Mentoring', 'Technical Writing'],
+      learningNeeds: ['React', 'Vue.js', 'UI Design', 'Project Management'],
     },
-    // Charlie - Designer, wants frontend skills
+    // Emmanuel Asiegbu (user 2) - No skills for onboarding demo
     {
-      userIndex: 2, // charlie.brown@nscc.ca
-      strengths: ['UI Design', 'Figma', 'Communication'],
-      learningNeeds: ['JavaScript', 'React', 'Git'],
+      userIndex: 2,
+      strengths: [], // No skills for onboarding demo
+      learningNeeds: [],
     },
-    // Diana - Full-stack developer, wants database skills
+    // Sarah Chen (user 3) - Designer with soft skills
     {
-      userIndex: 3, // diana.prince@nscc.ca
-      strengths: ['TypeScript', 'Node.js', 'Express.js'],
-      learningNeeds: ['Python', 'SQL', 'MongoDB'],
+      userIndex: 3,
+      strengths: ['UI Design', 'Figma', 'Adobe XD', 'Communication', 'Project Management'],
+      learningNeeds: ['React', 'JavaScript', 'HTML/CSS', 'Git'],
     },
-    // Emma - Database expert, wants frontend skills
+    // Michael Rodriguez (user 4) - Backend with mentoring skills
     {
-      userIndex: 4, // emma.watson@nscc.ca
-      strengths: ['SQL', 'MySQL', 'PostgreSQL'],
-      learningNeeds: ['React', 'Vue.js', 'Angular'],
+      userIndex: 4,
+      strengths: ['Python', 'SQL', 'REST API', 'Mentoring', 'Problem Solving'],
+      learningNeeds: ['React', 'TypeScript', 'Node.js', 'Time Management'],
     },
-    // Frank - Frontend expert, wants backend skills (SKILL SWAP with Bob, Diana, Emma!)
+    // Priya Patel (user 5) - Data scientist with writing skills
     {
-      userIndex: 5, // frank.miller@nscc.ca
-      strengths: ['React', 'Vue.js', 'Angular'],
-      learningNeeds: ['SQL', 'Python', 'Node.js'],
+      userIndex: 5,
+      strengths: ['Python', 'Machine Learning', 'Data Analysis', 'Pandas', 'Technical Writing'],
+      learningNeeds: ['React', 'Node.js', 'Express.js', 'Communication'],
     },
-    // Grace - DevOps expert, wants frontend skills
+    // David Kim (user 6) - DevOps with leadership skills
     {
-      userIndex: 6, // grace.hopper@nscc.ca
-      strengths: ['Git', 'Docker', 'CI/CD'],
-      learningNeeds: ['JavaScript', 'TypeScript', 'React'],
+      userIndex: 6,
+      strengths: ['Git', 'Docker', 'AWS', 'Team Leadership', 'Time Management'],
+      learningNeeds: ['JavaScript', 'TypeScript', 'React', 'Problem Solving'],
     },
-    // Henry - Data scientist, wants web development skills
+    // Lisa Anderson (user 7) - Full-stack with communication skills
     {
-      userIndex: 7, // henry.ford@nscc.ca
-      strengths: ['Python', 'Data Analysis', 'Machine Learning'],
-      learningNeeds: ['React', 'Node.js', 'Express.js'],
+      userIndex: 7,
+      strengths: ['JavaScript', 'React', 'Node.js', 'Public Speaking', 'Communication'],
+      learningNeeds: ['Python', 'Data Analysis', 'Machine Learning', 'Mentoring'],
+    },
+    // James Wilson (user 8) - Mobile developer with problem-solving
+    {
+      userIndex: 8,
+      strengths: ['React Native', 'Flutter', 'Problem Solving', 'Communication'],
+      learningNeeds: ['SQL', 'Python', 'Node.js', 'Project Management'],
+    },
+    // Maria Garcia (user 9) - Database expert with mentoring
+    {
+      userIndex: 9,
+      strengths: ['MySQL', 'PostgreSQL', 'MongoDB', 'Mentoring', 'Project Management'],
+      learningNeeds: ['React', 'Vue.js', 'JavaScript', 'Time Management'],
+    },
+    // Robert Taylor (user 10) - Cybersecurity with communication
+    {
+      userIndex: 10,
+      strengths: ['Cybersecurity', 'System Design', 'Algorithms', 'Communication', 'Technical Writing'],
+      learningNeeds: ['React', 'Vue.js', 'Angular', 'Public Speaking'],
+    },
+    // Jennifer Lee (user 11) - Frontend with design skills
+    {
+      userIndex: 11,
+      strengths: ['Vue.js', 'Angular', 'Tailwind CSS', 'UI Design', 'Figma'],
+      learningNeeds: ['SQL', 'Python', 'Node.js', 'Mentoring'],
     },
   ];
 
@@ -372,6 +433,313 @@ async function main() {
   );
 
   // ============================================
+  // Handshake Seeding for Josh Johnston (Main Demo User)
+  // ============================================
+  logger.info('Seeding handshakes for Josh Johnston (main demo user)...');
+
+  const joshJohnston = createdUsers[0]; // Josh Johnston
+  // Users 4-12 (indices 3-11) for handshakes (excluding first 3 main users)
+  // Filter out users without skills (like Emmanuel for onboarding demo)
+  const handshakeUsersWithSkills = [];
+  for (const user of createdUsers.slice(3)) {
+    const skillCount = await prisma.userSkill.count({
+      where: {
+        userId: user.id,
+        deletedAt: null,
+      },
+    });
+    if (skillCount > 0) {
+      handshakeUsersWithSkills.push(user);
+    }
+  }
+  
+  const handshakeUsers = handshakeUsersWithSkills;
+
+  if (handshakeUsers.length < 6) {
+    logger.warn({ count: handshakeUsers.length }, 'Not enough users with skills for handshake seeding (need at least 6)');
+  } else {
+    // Helper function to check if skill swap exists between two users
+    const checkSkillSwap = async (senderId, receiverId) => {
+      const senderStrengths = await prisma.userSkill.findMany({
+        where: {
+          userId: senderId,
+          type: 'STRENGTH',
+          deletedAt: null,
+        },
+        select: { skillId: true },
+      });
+
+      const receiverLearningNeeds = await prisma.userSkill.findMany({
+        where: {
+          userId: receiverId,
+          type: 'LEARNING_NEED',
+          deletedAt: null,
+        },
+        select: { skillId: true },
+      });
+
+      const senderStrengthIds = senderStrengths.map((s) => s.skillId);
+      const receiverLearningNeedIds = receiverLearningNeeds.map((r) => r.skillId);
+      return senderStrengthIds.some((id) => receiverLearningNeedIds.includes(id));
+    };
+
+    // Clear existing handshakes for Josh Johnston
+    await prisma.handshake.deleteMany({
+      where: {
+        OR: [
+          { senderId: joshJohnston.id },
+          { receiverId: joshJohnston.id },
+        ],
+      },
+    });
+
+    const handshakes = [];
+    let completedHandshakeCount = 0;
+
+    // 1. PENDING - Outgoing (Josh sends to user 4)
+    const pendingOutgoingUser = handshakeUsers[0];
+    const isSkillSwap1 = await checkSkillSwap(joshJohnston.id, pendingOutgoingUser.id);
+    handshakes.push({
+      senderId: joshJohnston.id,
+      receiverId: pendingOutgoingUser.id,
+      message: 'Hi! I would love to learn Python and SQL from you. Would you be interested in a handshake?',
+      isSkillSwap: isSkillSwap1,
+      status: 'PENDING',
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+    });
+
+    // 2. PENDING - Incoming (user 5 sends to Josh)
+    const pendingIncomingUser = handshakeUsers[1];
+    const isSkillSwap2 = await checkSkillSwap(pendingIncomingUser.id, joshJohnston.id);
+    handshakes.push({
+      senderId: pendingIncomingUser.id,
+      receiverId: joshJohnston.id,
+      message: 'Hello Josh! I\'m interested in learning React and JavaScript. Would you be available for a session?',
+      isSkillSwap: isSkillSwap2,
+      status: 'PENDING',
+      createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+    });
+
+    // 3. ACCEPTED - Outgoing (Josh sends to user 6, user 6 accepted)
+    const acceptedOutgoingUser = handshakeUsers[2];
+    const isSkillSwap3 = await checkSkillSwap(joshJohnston.id, acceptedOutgoingUser.id);
+    handshakes.push({
+      senderId: joshJohnston.id,
+      receiverId: acceptedOutgoingUser.id,
+      message: 'Hi! I\'d like to learn Git and Docker from you. Are you available?',
+      isSkillSwap: isSkillSwap3,
+      status: 'ACCEPTED',
+      acceptedAt: new Date(Date.now() - 12 * 60 * 60 * 1000), // 12 hours ago
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+    });
+
+    // 4. ACCEPTED - Incoming (user 7 sends to Josh, Josh accepted)
+    const acceptedIncomingUser = handshakeUsers[3];
+    const isSkillSwap4 = await checkSkillSwap(acceptedIncomingUser.id, joshJohnston.id);
+    handshakes.push({
+      senderId: acceptedIncomingUser.id,
+      receiverId: joshJohnston.id,
+      message: 'Hey Josh! I\'m looking to learn React and Node.js. Can you help me out?',
+      isSkillSwap: isSkillSwap4,
+      status: 'ACCEPTED',
+      acceptedAt: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+    });
+
+    // 5. AWAITING_LEARNER_CONFIRMATION - Outgoing (Josh sends to user 8, user 8 marked done)
+    const awaitingOutgoingUser = handshakeUsers[4];
+    const isSkillSwap5 = await checkSkillSwap(joshJohnston.id, awaitingOutgoingUser.id);
+    handshakes.push({
+      senderId: joshJohnston.id,
+      receiverId: awaitingOutgoingUser.id,
+      message: 'Hello! I\'m interested in learning React Native. Would you be willing to teach me?',
+      isSkillSwap: isSkillSwap5,
+      status: 'AWAITING_LEARNER_CONFIRMATION',
+      acceptedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+      sessionCoordinatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+      createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+    });
+
+    // 6. AWAITING_LEARNER_CONFIRMATION - Incoming (user 9 sends to Josh, Josh marked done)
+    const awaitingIncomingUser = handshakeUsers[5];
+    const isSkillSwap6 = await checkSkillSwap(awaitingIncomingUser.id, joshJohnston.id);
+    handshakes.push({
+      senderId: awaitingIncomingUser.id,
+      receiverId: joshJohnston.id,
+      message: 'Hi Josh! I\'d love to learn React and JavaScript from you. Are you available?',
+      isSkillSwap: isSkillSwap6,
+      status: 'AWAITING_LEARNER_CONFIRMATION',
+      acceptedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000), // 4 days ago
+      sessionCoordinatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+      createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000), // 6 days ago
+    });
+
+    // 7. COMPLETED - Skill Swap (Josh sends to user 6, both get 300 XP)
+    // Find a user where skill swap is possible
+    let completedSkillSwapUser = null;
+    let isSkillSwap7 = false;
+    for (let i = 0; i < handshakeUsers.length; i++) {
+      const user = handshakeUsers[i];
+      const isSwap = await checkSkillSwap(joshJohnston.id, user.id);
+      if (isSwap) {
+        completedSkillSwapUser = user;
+        isSkillSwap7 = true;
+        break;
+      }
+    }
+    
+    if (completedSkillSwapUser && isSkillSwap7) {
+      // Skill swap - both get 300 XP
+      await prisma.handshake.create({
+        data: {
+          senderId: joshJohnston.id,
+          receiverId: completedSkillSwapUser.id,
+          message: 'Hi! I\'d like to learn about Cybersecurity and System Design. I can teach you React in return!',
+          isSkillSwap: true,
+          status: 'COMPLETED',
+          acceptedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), // 10 days ago
+          sessionCoordinatedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000), // 8 days ago
+          completedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+          createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000), // 12 days ago
+        },
+      });
+
+      // Award XP: Skill swap = 300 XP each
+      await prisma.user.update({
+        where: { id: joshJohnston.id },
+        data: {
+          xp: { increment: 300 },
+          handshakesCompleted: { increment: 1 },
+        },
+      });
+      await prisma.user.update({
+        where: { id: completedSkillSwapUser.id },
+        data: {
+          xp: { increment: 300 },
+          handshakesCompleted: { increment: 1 },
+        },
+      });
+      completedHandshakeCount++;
+      logger.info('Created completed skill swap handshake with XP awarded');
+    }
+
+    // 8. COMPLETED - Simple Handshake (Josh sends to another user, only receiver gets 100 XP)
+    // Find a user where skill swap is NOT possible (simple handshake)
+    let completedSimpleUser = null;
+    let isSkillSwap8 = false;
+    for (let i = 0; i < handshakeUsers.length; i++) {
+      const user = handshakeUsers[i];
+      // Skip if this is the same user as skill swap
+      if (completedSkillSwapUser && user.id === completedSkillSwapUser.id) {
+        continue;
+      }
+      const isSwap = await checkSkillSwap(joshJohnston.id, user.id);
+      if (!isSwap) {
+        completedSimpleUser = user;
+        isSkillSwap8 = false;
+        break;
+      }
+    }
+    
+    if (completedSimpleUser && !isSkillSwap8) {
+      // Simple handshake - only receiver gets 100 XP
+      await prisma.handshake.create({
+        data: {
+          senderId: joshJohnston.id,
+          receiverId: completedSimpleUser.id,
+          message: 'Hello! I\'m interested in learning Vue.js and Angular. Can you help me?',
+          isSkillSwap: false,
+          status: 'COMPLETED',
+          acceptedAt: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000), // 9 days ago
+          sessionCoordinatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+          completedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000), // 4 days ago
+          createdAt: new Date(Date.now() - 11 * 24 * 60 * 60 * 1000), // 11 days ago
+        },
+      });
+
+      // Award XP: Simple handshake = 0 XP for sender, 100 XP for receiver
+      await prisma.user.update({
+        where: { id: joshJohnston.id },
+        data: {
+          handshakesCompleted: { increment: 1 },
+        },
+      });
+      await prisma.user.update({
+        where: { id: completedSimpleUser.id },
+        data: {
+          xp: { increment: 100 },
+          handshakesCompleted: { increment: 1 },
+        },
+      });
+      completedHandshakeCount++;
+      logger.info('Created completed simple handshake with XP awarded');
+    }
+
+    // 9. DECLINED - Incoming (another user sends to Josh, Josh declined)
+    // Find a user that hasn't been used yet for handshakes
+    let declinedIncomingUser = null;
+    const usedUserIds = new Set();
+    usedUserIds.add(pendingOutgoingUser.id);
+    usedUserIds.add(pendingIncomingUser.id);
+    usedUserIds.add(acceptedOutgoingUser.id);
+    usedUserIds.add(acceptedIncomingUser.id);
+    usedUserIds.add(awaitingOutgoingUser.id);
+    usedUserIds.add(awaitingIncomingUser.id);
+    if (completedSkillSwapUser) usedUserIds.add(completedSkillSwapUser.id);
+    if (completedSimpleUser) usedUserIds.add(completedSimpleUser.id);
+    
+    for (const user of handshakeUsers) {
+      if (!usedUserIds.has(user.id)) {
+        declinedIncomingUser = user;
+        break;
+      }
+    }
+    
+    // If all users are used, use the first available one (but different from pending incoming)
+    if (!declinedIncomingUser && handshakeUsers.length > 0) {
+      // Try to find one that's not the pending incoming user
+      for (const user of handshakeUsers) {
+        if (user.id !== pendingIncomingUser.id) {
+          declinedIncomingUser = user;
+          break;
+        }
+      }
+      // If still not found, just use the first one
+      if (!declinedIncomingUser) {
+        declinedIncomingUser = handshakeUsers[0];
+      }
+    }
+    
+    if (declinedIncomingUser) {
+      const isSkillSwap9 = await checkSkillSwap(declinedIncomingUser.id, joshJohnston.id);
+      handshakes.push({
+        senderId: declinedIncomingUser.id,
+        receiverId: joshJohnston.id,
+        message: 'Hi Josh! I\'m looking to learn React. Are you available?',
+        isSkillSwap: isSkillSwap9,
+        status: 'DECLINED',
+        createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000), // 8 days ago
+      });
+    }
+
+    // Create all other handshakes
+    if (handshakes.length > 0) {
+      await prisma.handshake.createMany({
+        data: handshakes,
+      });
+      logger.info({ count: handshakes.length }, 'Handshakes created for Josh Johnston');
+    }
+
+    logger.info(
+      {
+        totalHandshakes: handshakes.length + completedHandshakeCount,
+        completedHandshakes: completedHandshakeCount,
+      },
+      'Handshake seeding completed for Josh Johnston'
+    );
+  }
+
+  // ============================================
   // Summary
   // ============================================
   logger.info('Database seed completed successfully');
@@ -382,34 +750,44 @@ async function main() {
     totalLearningNeeds,
   }, 'Seed summary');
 
-  // Log test credentials
-  logger.info('Test user credentials:');
-  logger.info('Email: alice.johnson@nscc.ca, Username: alicej, Password: Password123!');
-  logger.info('Email: bob.smith@nscc.ca, Username: bobsmith, Password: Password123!');
-  logger.info('Email: frank.miller@nscc.ca, Username: frankm, Password: Password123!');
+  // Log demo user credentials
+  logger.info('');
+  logger.info('=== DEMO USER CREDENTIALS ===');
+  logger.info('Main Demo User (Josh Johnston):');
+  logger.info('  Email: josh.johnston@nscc.ca');
+  logger.info('  Username: joshjohnston');
+  logger.info('  Password: Password123!');
+  logger.info('');
+  logger.info('Second Demo User (Kushal Soni):');
+  logger.info('  Email: kushal.soni@nscc.ca');
+  logger.info('  Username: kushalsoni');
+  logger.info('  Password: Password123!');
+  logger.info('');
+  logger.info('Onboarding Demo User (Emmanuel Asiegbu):');
+  logger.info('  Email: emmanuel.asiegbu@nscc.ca');
+  logger.info('  Username: emmanuela');
+  logger.info('  Password: Password123!');
+  logger.info('  Note: This user has empty bio and no skills for onboarding demo');
+  logger.info('');
   logger.info('(All users use the same password: Password123!)');
   logger.info('');
-  logger.info('Onboarding Status:');
+  logger.info('=== ONBOARDING STATUS ===');
   logger.info(`- ${onboardedCount} users are onboarded (have username + bio + skills)`);
-  logger.info(`- ${notOnboardedCount} users are not onboarded (missing skills)`);
-
-  // Log expected skill swaps for testing recommendations
+  logger.info(`- ${notOnboardedCount} users are not onboarded (missing bio or skills)`);
   logger.info('');
-  logger.info('Expected Skill Swaps (for testing recommendations):');
-  logger.info('1. Alice ↔ Bob: Mutual match - Alice needs Python/SQL/Node.js (Bob teaches), Bob needs React/JavaScript (Alice teaches)');
-  logger.info('2. Bob ↔ Frank: Mutual match - Bob needs React (Frank teaches), Frank needs SQL/Python/Node.js (Bob teaches)');
-  logger.info('3. Emma ↔ Frank: Mutual match - Emma needs React (Frank teaches), Frank needs SQL (Emma teaches)');
+  logger.info('=== JOSH JOHNSTON HANDSHAKES ===');
+  logger.info('Josh Johnston has handshakes with the following statuses:');
+  logger.info('  - PENDING (outgoing): Josh sent a handshake request');
+  logger.info('  - PENDING (incoming): Josh received a handshake request');
+  logger.info('  - ACCEPTED (outgoing): Josh sent, other user accepted');
+  logger.info('  - ACCEPTED (incoming): Josh received, Josh accepted');
+  logger.info('  - AWAITING_LEARNER_CONFIRMATION (outgoing): Josh sent, helper marked done, waiting for Josh to confirm');
+  logger.info('  - AWAITING_LEARNER_CONFIRMATION (incoming): Josh received, Josh marked done, waiting for learner to confirm');
+  logger.info('  - COMPLETED (skill swap): Both users received 300 XP');
+  logger.info('  - COMPLETED (simple): Only helper received 100 XP');
+  logger.info('  - DECLINED (incoming): Josh declined a handshake request');
   logger.info('');
-  logger.info('One-way matches (no skill swap):');
-  logger.info('- Charlie needs JavaScript/React/Git (Alice can teach, but Charlie cannot teach Alice)');
-  logger.info('- Grace needs JavaScript/React (Alice can teach, but Grace cannot teach Alice)');
-  logger.info('- Henry needs React/Node.js (Alice and Diana can teach, but Henry cannot teach them)');
-  logger.info('- Frank needs SQL/Python/Node.js (Diana can teach Node.js, but Frank cannot teach Diana)');
-  logger.info('');
-  logger.info('To test recommendations:');
-  logger.info('GET /api/users/{userId}/recommendations');
-  logger.info('Example: GET /api/users/{aliceId}/recommendations');
-  logger.info('Should return Bob first (skill swap), then other users');
+  logger.info('All handshakes are with users 4-12 (excluding the first 3 main demo users)');
 }
 
 main()
