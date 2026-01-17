@@ -114,14 +114,15 @@ export const ActionSection = ({
         </>
       )}
 
-      {status === REQUEST_STATUSES.PENDING && isOutgoing && (
+      {/* Temporarily commented out for demo - Cancel handshake button */}
+      {/* {status === REQUEST_STATUSES.PENDING && isOutgoing && (
         <button
           onClick={handleCancel}
           className="flex gap-[8px] items-center justify-center hover:opacity-80 transition-opacity"
         >
           {renderCancelAction()}
         </button>
-      )}
+      )} */}
 
       {status === REQUEST_STATUSES.ACCEPTED_MARK_AS_DONE && isIncoming && (
         <button
