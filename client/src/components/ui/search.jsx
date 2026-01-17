@@ -8,7 +8,7 @@ export function Search({ placeholder = "Search", ...props }) {
       <Input
         type="text"
         placeholder={placeholder}
-        className="pl-12 pr-4 py-3 w-full bg-white rounded-[12px] text-[16px] font-medium placeholder:text-[rgba(0,0,0,0.6)] border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(102,177,255,0.69)] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.1),0px_0px_0px_0.5px_rgba(0,0,0,0.15)]"
+        className="pl-12 pr-4 py-3 w-full bg-white rounded-[12px] text-[16px] font-medium placeholder:text-[rgba(0,0,0,0.6)] border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004780] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.1),0px_0px_0px_0.5px_rgba(0,0,0,0.15)]"
         {...props}
       />
     </div>

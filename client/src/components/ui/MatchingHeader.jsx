@@ -1,7 +1,6 @@
-import { Button } from "./button.jsx";
-import { FunnelIcon } from "@heroicons/react/24/outline";
 
-export const MatchingHeader = ({ onFilterClick }) => {
+
+export const MatchingHeader = () => {
   return (
     <div className="flex items-center justify-between w-full">
       <h2 className="text-[28px] font-black tracking-tight leading-[1.18]">

@@ -9,7 +9,11 @@ import { Loader2 } from "lucide-react";
 
 export const MatchingList = ({ searchQuery = "" }) => {
   const { user } = useAuth();
-  const { data: recommendations = [], isLoading, error } = useRecommendations(user?.id);
+  const {
+    data: recommendations = [],
+    isLoading,
+    error,
+  } = useRecommendations(user?.id);
 
   const [modalState, setModalState] = useState({
     isOpen: false,
@@ -74,7 +78,9 @@ export const MatchingList = ({ searchQuery = "" }) => {
   if (error) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-red-500">Failed to load recommendations. Please try again.</p>
+        <p className="text-red-500">
+          Failed to load recommendations. Please try again.
+        </p>
       </div>
     );
   }
@@ -109,7 +115,9 @@ export const MatchingList = ({ searchQuery = "" }) => {
   if (recommendations.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-gray-500">No recommendations available at the moment.</p>
+        <p className="text-gray-500">
+          No recommendations available at the moment.
+        </p>
       </div>
     );
   }
@@ -117,7 +125,9 @@ export const MatchingList = ({ searchQuery = "" }) => {
   if (filteredRecommendations.length === 0 && searchQuery.trim()) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-gray-500">No results found for "{searchQuery}".</p>
+        <p className="text-gray-500">
+          No results found for &quot;{searchQuery}&quot;.
+        </p>
       </div>
     );
   }
@@ -139,11 +149,15 @@ export const MatchingList = ({ searchQuery = "" }) => {
               bio={recommendation.bio || "No bio available"}
               canTeach={recommendation.skillOffered.name}
               allSkills={recommendation.allSkills || null}
-              allLearningNeeds={recommendation.allLearningNeeds || null} 
-              wantsToLearn={wantsToLearn} 
+              allLearningNeeds={recommendation.allLearningNeeds || null}
+              wantsToLearn={wantsToLearn}
               type={type}
-              onHandshake={() => handleOpenModal(recommendation, "handshake", "initiate")}
-              onSkillSwap={() => handleOpenModal(recommendation, "skillswap", "initiate")}
+              onHandshake={() =>
+                handleOpenModal(recommendation, "handshake", "initiate")
+              }
+              onSkillSwap={() =>
+                handleOpenModal(recommendation, "skillswap", "initiate")
+              }
             />
           );
         })}
@@ -159,8 +173,12 @@ export const MatchingList = ({ searchQuery = "" }) => {
         receiverId={modalState.userId}
         matchData={{
           senderName: "You",
-          learningSkills: modalState.skillOffered ? [modalState.skillOffered.name] : [],
-          offeringSkills: modalState.skillIcanTeach ? [modalState.skillIcanTeach.name] : [],
+          learningSkills: modalState.skillOffered
+            ? [modalState.skillOffered.name]
+            : [],
+          offeringSkills: modalState.skillIcanTeach
+            ? [modalState.skillIcanTeach.name]
+            : [],
         }}
       />
     </>
