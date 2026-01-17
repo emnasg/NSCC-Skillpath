@@ -7,14 +7,14 @@ export const MatchingHeader = ({ onFilterClick }) => {
       <h2 className="text-[28px] font-black tracking-tight leading-[1.18]">
         Current matches
       </h2>
-      <Button
+      {/* <Button
         variant="secondary"
         onClick={onFilterClick}
         className="gap-2 flex items-center"
       >
         <FunnelIcon className="w-6 h-6" />
         Current Matches
-      </Button>
+      </Button> */}
     </div>
   );
 };
