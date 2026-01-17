@@ -3,6 +3,8 @@ import { ProfileCard } from "./profile.jsx";
 import { RequestModal } from "./request-modal.jsx";
 import { useRecommendations } from "../../features/matching/hooks.js";
 import { useAuth } from "../../auth/useAuth.js";
+import { handshakesApi } from "../../features/handshakes/api.js";
+import { toast } from "../../utils/toast.js";
 import { Loader2 } from "lucide-react";
 
 export const MatchingList = ({ searchQuery = "" }) => {
@@ -18,6 +20,7 @@ export const MatchingList = ({ searchQuery = "" }) => {
     skillOffered: null,
     skillIcanTeach: null,
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleOpenModal = (recommendation, requestType, actionType) => {
     setModalState({
@@ -35,12 +38,29 @@ export const MatchingList = ({ searchQuery = "" }) => {
     setModalState((prev) => ({ ...prev, isOpen: false }));
   };
 
-  const handleSubmitModal = (message) => {
-    console.log(
-      `[${modalState.type}] ${modalState.requestType} with ${modalState.userName}:`,
-      message
-    );
-    handleCloseModal();
+  const handleSubmitModal = async (message) => {
+    if (!modalState.userId || !message.trim()) {
+      toast.error("Please enter a message");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const response = await handshakesApi.createHandshake(modalState.userId, message);
+      
+      if (response.success) {
+        toast.success("Handshake request sent successfully!");
+        handleCloseModal();
+      } else {
+        toast.error(response.message || "Failed to send handshake request");
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || "Failed to send handshake request";
+      toast.error(errorMessage);
+      console.error("Error creating handshake:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isLoading) {
@@ -136,6 +156,7 @@ export const MatchingList = ({ searchQuery = "" }) => {
         type={modalState.type}
         requestType={modalState.requestType}
         userName={modalState.userName}
+        receiverId={modalState.userId}
         matchData={{
           senderName: "You",
           learningSkills: modalState.skillOffered ? [modalState.skillOffered.name] : [],
